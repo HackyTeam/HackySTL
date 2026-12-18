@@ -1,5 +1,4 @@
 #include <cassert>
-#include <cstddef>
 #include <cstdlib>
 #include <cstring>
 
@@ -9,15 +8,11 @@
 // guarantees. The allocator below returns byte storage 8 bytes past a 16-byte boundary
 // on every other call. The allocator contract allows that for a byte type, which needs
 // only 1-byte alignment. The tuple's byte buffer must not ask for byte storage. It asks
-// for `storage_unit`, which is aligned to max_align_t. If it ever asked for byte storage,
-// its blocks would be misaligned and the checks below would fail. Every growth, copy and
-// shrink builds a new buffer, so each one is checked here.
+// for `storage_unit`, which is aligned to the buffer's storage alignment. If it ever asked
+// for byte storage, its blocks would be misaligned and the checks below would fail. Every
+// growth, copy and shrink builds a new buffer, so each one is checked here.
 namespace
 {
-    // The skew below and the 16-byte storage checks assume malloc returns memory aligned
-    // to at least 16 bytes.
-    static_assert(alignof(std::max_align_t) >= 16, "malloc must return 16-byte aligned memory");
-
     // A value type that needs 16-byte alignment.
     struct alignas(16) wide
     {
@@ -44,6 +39,9 @@ namespace
 
             auto* raw = static_cast<hsd::uchar*>(std::malloc(sizeof(T) * size + 32));
             assert(raw != nullptr);
+            // The skew below and the 16-byte storage checks assume malloc returns 16-byte
+            // aligned memory, which holds on 64-bit targets.
+            assert(reinterpret_cast<hsd::usize>(raw) % 16 == 0);
             hsd::uchar* user = raw + 16 + shift;
             std::memcpy(user - sizeof(void*), &raw, sizeof(void*));
             return reinterpret_cast<T*>(user);

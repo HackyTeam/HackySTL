@@ -613,14 +613,18 @@ namespace hsd
     /// @param ptr - Storage holding the bytes of a `T`, aligned for `T`.
     /// @return `ptr` as a `T*`. The object's bytes are not changed.
     ///
-    /// @details Wraps `std::start_lifetime_as`. When the library lacks that function,
-    /// the call is a `static_cast`: the address is the same, but no object is started,
-    /// so the standard's guarantee does not hold. Nothing is initialized.
+    /// @details Wraps `std::start_lifetime_as`. On MSVC the wrapper calls the compiler
+    /// builtin that the standard function uses, because MSVC's `<xutility>` does not
+    /// declare that function. When the library lacks it, the call is a `static_cast`: the
+    /// address is the same, but no object is started, so the standard's guarantee does not
+    /// hold. Nothing is initialized.
     ///
     template <typename T>
     inline T* start_lifetime_as(void* ptr) noexcept
     {
-#if defined(__cpp_lib_start_lifetime_as)
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as<T>(ptr);
+#elif defined(__cpp_lib_start_lifetime_as)
         return std::start_lifetime_as<T>(ptr);
 #else
         return static_cast<T*>(ptr);
@@ -636,7 +640,9 @@ namespace hsd
     template <typename T>
     inline const T* start_lifetime_as(const void* ptr) noexcept
     {
-#if defined(__cpp_lib_start_lifetime_as)
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as<T>(ptr);
+#elif defined(__cpp_lib_start_lifetime_as)
         return std::start_lifetime_as<T>(ptr);
 #else
         return static_cast<const T*>(ptr);
@@ -652,7 +658,9 @@ namespace hsd
     template <typename T>
     inline volatile T* start_lifetime_as(volatile void* ptr) noexcept
     {
-#if defined(__cpp_lib_start_lifetime_as)
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as<T>(ptr);
+#elif defined(__cpp_lib_start_lifetime_as)
         return std::start_lifetime_as<T>(ptr);
 #else
         return static_cast<volatile T*>(ptr);
@@ -668,7 +676,9 @@ namespace hsd
     template <typename T>
     inline const volatile T* start_lifetime_as(const volatile void* ptr) noexcept
     {
-#if defined(__cpp_lib_start_lifetime_as)
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as<T>(ptr);
+#elif defined(__cpp_lib_start_lifetime_as)
         return std::start_lifetime_as<T>(ptr);
 #else
         return static_cast<const volatile T*>(ptr);
@@ -684,13 +694,15 @@ namespace hsd
     /// @param count - Number of objects to start.
     /// @return `ptr` as a `T*`, pointing at the first object. The bytes are not changed.
     ///
-    /// @details Wraps `std::start_lifetime_as_array`. Without that function, the call is
-    /// a `static_cast`, with the same caveat as `start_lifetime_as`.
+    /// @details Wraps `std::start_lifetime_as_array`, calling the MSVC builtin on MSVC. Without
+    /// that function, the call is a `static_cast`, with the same caveat as `start_lifetime_as`.
     ///
     template <typename T>
     inline T* start_lifetime_as_array(void* ptr, [[maybe_unused]] usize count) noexcept
     {
-#if defined(__cpp_lib_start_lifetime_as)
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as_array<T>(ptr, count);
+#elif defined(__cpp_lib_start_lifetime_as)
         return std::start_lifetime_as_array<T>(ptr, count);
 #else
         return static_cast<T*>(ptr);
@@ -707,7 +719,9 @@ namespace hsd
     template <typename T>
     inline const T* start_lifetime_as_array(const void* ptr, [[maybe_unused]] usize count) noexcept
     {
-#if defined(__cpp_lib_start_lifetime_as)
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as_array<T>(ptr, count);
+#elif defined(__cpp_lib_start_lifetime_as)
         return std::start_lifetime_as_array<T>(ptr, count);
 #else
         return static_cast<const T*>(ptr);
@@ -725,7 +739,9 @@ namespace hsd
     inline volatile T* start_lifetime_as_array(
         volatile void* ptr, [[maybe_unused]] usize count) noexcept
     {
-#if defined(__cpp_lib_start_lifetime_as)
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as_array<T>(ptr, count);
+#elif defined(__cpp_lib_start_lifetime_as)
         return std::start_lifetime_as_array<T>(ptr, count);
 #else
         return static_cast<volatile T*>(ptr);
@@ -743,7 +759,9 @@ namespace hsd
     inline const volatile T* start_lifetime_as_array(
         const volatile void* ptr, [[maybe_unused]] usize count) noexcept
     {
-#if defined(__cpp_lib_start_lifetime_as)
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as_array<T>(ptr, count);
+#elif defined(__cpp_lib_start_lifetime_as)
         return std::start_lifetime_as_array<T>(ptr, count);
 #else
         return static_cast<const volatile T*>(ptr);

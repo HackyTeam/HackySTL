@@ -120,8 +120,14 @@ namespace hsd
             return size + (hsd::align_up(_address, alignment) - _address);
         }
 
-        /// @brief Block type that a byte buffer is allocated in, aligned for `max_align_t`.
-        struct alignas(alignof(max_align_t)) storage_unit
+        /// @brief Alignment of every byte buffer block: the larger of `max_align_t` and two
+        /// pointers. MSVC's `max_align_t` is 8 bytes, but its allocator returns 16-byte aligned
+        /// memory on 64-bit targets, so `max_align_t` alone would reject 16-byte types there.
+        inline constexpr usize storage_alignment =
+            alignof(max_align_t) > 2 * sizeof(void*) ? alignof(max_align_t) : 2 * sizeof(void*);
+
+        /// @brief Block type that a byte buffer is allocated in, aligned for `storage_alignment`.
+        struct alignas(storage_alignment) storage_unit
         {};
 
         ///
@@ -370,13 +376,13 @@ namespace hsd
         using alloc_type = Allocator;
         /// @brief Allocator operations for the copy policy, applied to the byte buffer.
         using alloc_traits = allocator_traits<alloc_type, uchar>;
-        /// @brief Byte buffer type, whose first byte is aligned for `max_align_t`.
+        /// @brief Byte buffer type, whose first byte is aligned for `storage_alignment`.
         using buffer_type = var_tuple_detail::byte_buffer<alloc_type>;
         /// @brief Builds and destroys every value. Handles point at it, so move
         /// operations rebind them.
         alloc_type _alloc{};
         /// @brief Raw bytes that hold every value, including alignment padding.
-        /// The first byte is aligned for `max_align_t`.
+        /// The first byte is aligned for `storage_alignment`.
         /// @details Declared before `_values`. Members are destroyed in reverse
         /// declaration order, so the handles, which read this buffer while they
         /// destroy their values, are destroyed first.
@@ -758,7 +764,7 @@ namespace hsd
         template <typename T, typename... Args>
         constexpr void emplace_back(Args&&... args)
         {
-            static_assert(alignof(T) <= alignof(max_align_t),
+            static_assert(alignof(T) <= var_tuple_detail::storage_alignment,
                 "variable_tuple cannot store over-aligned types");
 
             const usize _worst = _buffer.size() + alignof(T) - 1 + sizeof(T);

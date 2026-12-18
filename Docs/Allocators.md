@@ -92,8 +92,9 @@ each value they build, copy, relocate or erase. An `any` moves an inline value
 through the hooks, but moves a heap-held value by its block, so no hooks run for
 that move. `variable_tuple` keeps its values in a byte buffer, and its vectors
 draw their storage from their own copies of the allocator. The byte buffer asks
-the allocator for blocks aligned for `max_align_t`, so every value keeps its
-alignment when the buffer moves.
+the allocator for blocks aligned for `var_tuple_detail::storage_alignment`, the larger
+of `max_align_t` and two pointers, so every value keeps its alignment when the buffer
+moves.
 
 `unordered_map` propagates one allocator instance to its value vector, outer
 bucket vector, and every nested bucket vector. Rehashing obtains the allocator

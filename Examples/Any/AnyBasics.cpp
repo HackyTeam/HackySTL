@@ -1,6 +1,6 @@
 // Title: Any basics
 // Level: Basic
-// Shows: storing a value in hsd::any, checking its type, casting, copying and resetting.
+// Shows: storing a value in hsd::any<>, checking its type, casting, copying and resetting.
 
 #include <Serialize/Io.hpp>
 #include <Wrappers/Any.hpp>
@@ -15,7 +15,7 @@ static const char* yes_no(bool value)
 int main()
 {
     // An empty any holds nothing, and every type check fails.
-    hsd::any value;
+    hsd::any<> value;
     hsd::println("empty: has_value={} int={}"_fmt,
         yes_no(value.has_value()), yes_no(value.holds_type<hsd::i32>()));
 
@@ -39,7 +39,7 @@ int main()
         yes_no(as_int.is_ok()), yes_no(as_double.is_ok()));
 
     // Copying an any copies the stored object, so the two are independent.
-    hsd::any copy{value};
+    hsd::any<> copy{value};
     *copy.cast_if<hsd::i32>() = 7;
     hsd::println("copies differ: {} vs {}"_fmt, *value.cast_if<hsd::i32>(), *copy.cast_if<hsd::i32>());
 

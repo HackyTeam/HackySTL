@@ -11,6 +11,7 @@
 #include "_PrinterImpl.hpp"
 #include "../Wrappers/Tuple.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Formatting and token-parsing layer over a character buffer.

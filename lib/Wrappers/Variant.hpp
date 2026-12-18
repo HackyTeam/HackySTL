@@ -8,6 +8,7 @@
 #include "../Base/Result.hpp"
 #include "Reference.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Empty alternative used for valueless/default variant storage.

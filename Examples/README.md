@@ -312,6 +312,14 @@ verifies that:
 | `hackystl_example_Variant_VariantVisitor` | [Variant/VariantVisitor.cpp](Variant/VariantVisitor.cpp) | Intermediate | `visit` with a visitor struct and with a generic lambda, over a vector of shape variants. |
 | `hackystl_example_Variant_VariantExpressionEvaluator` | [Variant/VariantExpressionEvaluator.cpp](Variant/VariantExpressionEvaluator.cpp) | Advanced | Variants as token and result types, a recursive descent parser, and `visit` over stdin expressions. |
 
+### VarTuple
+
+| CTest target | Source | Level | Shows |
+| --- | --- | --- | --- |
+| `hackystl_example_VarTuple_VarTupleBasics` | [VarTuple/VarTupleBasics.cpp](VarTuple/VarTupleBasics.cpp) | Basic | Values of different types stored back to back, their offsets, checked reads by type, index checks, and removing values from the end. |
+| `hackystl_example_VarTuple_VarTupleEventQueue` | [VarTuple/VarTupleEventQueue.cpp](VarTuple/VarTupleEventQueue.cpp) | Intermediate | A queue of events with different payloads, handled by stored type, with handled events removed by `erase_for` and the remaining offsets. |
+| `hackystl_example_VarTuple_VarTupleAllocator` | [VarTuple/VarTupleAllocator.cpp](VarTuple/VarTupleAllocator.cpp) | Advanced | A `variable_tuple` over a counting allocator, the construct and destroy hooks for each value through copies, moves and `clear`, and every block released. |
+
 ### UniquePtr
 
 | CTest target | Source | Level | Shows |
@@ -382,7 +390,7 @@ verifies that:
 | --- | --- | --- | --- |
 | `hackystl_example_Logger_LogStackTrace` | [Logger/LogStackTrace.cpp](Logger/LogStackTrace.cpp) | Basic | `stack_trace::add` as an RAII call-site marker, and reading the top entry. |
 | `hackystl_example_Logger_LogMiniLogger` | [Logger/LogMiniLogger.cpp](Logger/LogMiniLogger.cpp) | Intermediate | A small logger that tags messages with the call site taken from `stack_trace`. |
-| `hackystl_example_Logger_LogErrorChain` | [Logger/LogErrorChain.cpp](Logger/LogErrorChain.cpp) | Advanced | `stack_trace_error` propagated through nested calls, with a `stack_trace` handle per frame. |
+| `hackystl_example_Logger_LogErrorChain` | [Logger/LogErrorChain.cpp](Logger/LogErrorChain.cpp) | Advanced | `runtime_error` propagated through nested calls, with a `stack_trace` handle per frame. |
 
 ### Tracing
 

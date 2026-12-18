@@ -117,7 +117,7 @@ namespace hsd::http
     /// panics (aborts) instead of being reported to the caller.
     /// @param req_method Method token as it appears on the request line (e.g. "GET").
     /// @param method Output parameter set to the resolved method on a match.
-    static constexpr void check_request_method(
+    constexpr void check_request_method(
         const string_view& req_method, request_method& method)
     {
         using namespace string_view_literals;
@@ -154,7 +154,7 @@ namespace hsd::http
     /// reason phrase on success; left unchanged on failure.
     /// @return An empty `option_err` on success, or a `runtime_error` if
     /// `status` does not match any known `response_status` value.
-    static constexpr auto set_status_message_spec(
+    constexpr auto set_status_message_spec(
         response_status status, string_view& _message) -> option_err<runtime_error>
     {
         #define HTTP_STATUS_CASE(code_enum, message)\
@@ -253,7 +253,7 @@ namespace hsd::http
     /// @param protocol Protocol token as it appears on the request/status line
     /// (e.g. "HTTP/1.1").
     /// @param version Expected protocol version to validate against.
-    static constexpr void check_protocol(
+    constexpr void check_protocol(
         const string_view& protocol, protocol_version version)
     {
         using namespace string_view_literals;

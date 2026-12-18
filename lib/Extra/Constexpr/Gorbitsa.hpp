@@ -14,6 +14,7 @@
 /// -qookie
 ///
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Recursive helper collecting the characters of a null-terminated

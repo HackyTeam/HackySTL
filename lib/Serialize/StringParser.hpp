@@ -9,6 +9,7 @@
 #include "../Containers/StringView.hpp"
 #include "../Containers/String.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     template <typename CharT>
@@ -177,7 +178,7 @@ namespace hsd
     /// @details The returned `parser_value` fields view directly into `str`;
     /// they must not outlive the buffer passed in.
     template < basic_string_literal fmt, usize N >
-    static constexpr auto parse_string(const auto* str)
+    constexpr auto parse_string(const auto* str)
     {
         /// @brief Error reported when `fmt` does not match `str`.
         class parser_error : public runtime_error

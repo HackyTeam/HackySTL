@@ -9,6 +9,7 @@
 #include "../Base/ReverseIterator.hpp"
 #include "Span.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace ranges

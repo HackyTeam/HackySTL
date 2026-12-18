@@ -12,6 +12,7 @@
 #include "../Wrappers/Variant.hpp"
 #include "../Serialize/Io.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /** @def CASE_CH

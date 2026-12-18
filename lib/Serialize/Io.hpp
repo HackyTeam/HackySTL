@@ -10,6 +10,7 @@
 #include "SStream.hpp"
 #include "../Containers/String.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Buffered file/console handle combining formatted output with typed,
@@ -388,7 +389,7 @@ namespace hsd
     /// @param args Values formatted according to `T`'s literal.
     /// @details Flushes immediately and panics (via `.unwrap()`) if the flush fails.
     template <typename T, typename... Args>
-    static void print(T&&, Args&&... args)
+    inline void print(T&&, Args&&... args)
     {
         hsd::io::cout()
         .print(T{}, hsd::forward<Args>(args)...)
@@ -402,7 +403,7 @@ namespace hsd
     /// @param args Values formatted according to `T`'s literal.
     /// @details Flushes immediately and panics (via `.unwrap()`) if the flush fails.
     template <typename T, typename... Args>
-    static void println(T&&, Args&&... args)
+    inline void println(T&&, Args&&... args)
     {
         static constexpr T _func{};
         static constexpr auto _fmt = hsd::format_literals::operator""_fmt<_func() + "\n">();
@@ -419,7 +420,7 @@ namespace hsd
     /// @param args Values formatted according to `T`'s literal.
     /// @details Flushes immediately and panics (via `.unwrap()`) if the flush fails.
     template <typename T, typename... Args>
-    static void print_err(T&&, Args&&... args)
+    inline void print_err(T&&, Args&&... args)
     {
         hsd::io::cerr()
         .print(T{}, hsd::forward<Args>(args)...)
@@ -433,7 +434,7 @@ namespace hsd
     /// @param args Values formatted according to `T`'s literal.
     /// @details Flushes immediately and panics (via `.unwrap()`) if the flush fails.
     template <typename T, typename... Args>
-    static void println_err(T&&, Args&&... args)
+    inline void println_err(T&&, Args&&... args)
     {
         static constexpr T _func{};
         static constexpr auto _fmt = hsd::format_literals::operator""_fmt<_func() + "\n">();

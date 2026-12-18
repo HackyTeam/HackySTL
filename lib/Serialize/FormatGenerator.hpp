@@ -7,6 +7,7 @@
 
 #include "_FormatGeneratorDetail.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     ///
@@ -56,7 +57,7 @@ namespace hsd
     ///
     template <format_literal lit, typename T>
     requires (!(lit.base.tag & lit.base.ovr))
-    static constexpr auto format()
+    constexpr auto format()
     {
         using char_type = typename decltype(lit)::char_type;
         using cstring_type = basic_cstring<char_type>;
@@ -85,7 +86,7 @@ namespace hsd
     ///
     template <format_literal lit>
     requires (!(lit.base.tag & lit.base.ovr))
-    static constexpr auto format()
+    constexpr auto format()
     {
         using char_type = typename decltype(lit)::char_type;
         using cstring_type = basic_cstring<char_type>;

@@ -19,7 +19,7 @@ namespace
     };
 
     template <typename T>
-    bool is_error(hsd::result<T*, hsd::allocator_detail::allocator_error>& res,
+    bool is_error(hsd::result<T*, hsd::runtime_error>& res,
         std::string_view message)
     {
         return !res.is_ok() && std::string_view{res.unwrap_err().pretty_error()} == message;

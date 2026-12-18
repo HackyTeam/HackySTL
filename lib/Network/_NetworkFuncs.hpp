@@ -21,7 +21,7 @@ namespace hsd::network_detail
     /// 
     /// @return const char* - The error message.
     ///
-    static inline const char* sock_error_msg()
+    inline const char* sock_error_msg()
     {
         #if defined(HSD_PLATFORM_WINDOWS)
         static char _msg_buf[256]{};
@@ -45,7 +45,7 @@ namespace hsd::network_detail
     /// 
     /// @return auto - The error code.
     ///
-    static inline auto sock_error_code()
+    inline auto sock_error_code()
     {
         #if defined(HSD_PLATFORM_WINDOWS)
         return WSAGetLastError();
@@ -58,7 +58,7 @@ namespace hsd::network_detail
     ///
     /// @brief Initializes the windows socket library.
     ///
-    static inline void init_winsock()
+    inline void init_winsock()
     {
         static WSAData _data;
         static WORD _ver = MAKEWORD(2, 2);
@@ -80,7 +80,7 @@ namespace hsd::network_detail
     /// 
     /// @param socket - The socket to close.
     ///
-    static inline void close_socket(native_socket_type& socket)
+    inline void close_socket(native_socket_type& socket)
     {
         #if defined(HSD_PLATFORM_WINDOWS)
         ::closesocket(socket);
@@ -101,7 +101,7 @@ namespace hsd::network_detail
     /// @return true - If the addr info object was successfully retrieved.
     /// @return false - If the addr info object was not retrieved.
     ///
-    static inline bool get_addr_info(
+    inline bool get_addr_info(
         const char* name, const char* service,
         const addrinfo* hints, addrinfo** result)
     {
@@ -127,7 +127,7 @@ namespace hsd::network_detail
     /// @param addr - The ip address of the server/client.
     /// @return auto - A byte array containing the ip address and port.
     ///
-    static inline auto to_str(const sockaddr_storage* addr)
+    inline auto to_str(const sockaddr_storage* addr)
     {
         if (addr == nullptr)
         {
@@ -179,7 +179,7 @@ namespace hsd::network_detail
     /// @return false - If the creation/handling fails
     ///
     template <typename SocketType>
-    static inline bool create_socket(
+    inline bool create_socket(
         SocketType& new_socket, const char* ip_addr, bool is_server)
     {
         #if defined(HSD_PLATFORM_WINDOWS)

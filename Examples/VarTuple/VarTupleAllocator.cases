@@ -1,0 +1,7 @@
+Case = Count the construct and destroy hooks across copies, moves and clear
+Input =
+Output = "built: values=3 constructions=3 destructions=0
+copied: values=3 constructions=6 shares counters=yes
+moved: copy values=0 moved values=3 constructions=6
+cleared: destructions=3
+all released: constructions=6 destructions=6 balanced=yes"

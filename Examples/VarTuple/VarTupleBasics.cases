@@ -1,0 +1,10 @@
+Case = Store values of three types, read them by type, and remove values
+Input =
+Output = "values=3 bytes=10
+u8 at offset 0: 1
+u32 at offset 4: 2
+u16 at offset 8: 3
+read as u32: yes, read as i32: no
+at(2): yes, at(3): no
+after pop_back: values=2 bytes=8
+after clear: values=0 bytes=0"

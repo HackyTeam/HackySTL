@@ -14,6 +14,7 @@
 #include <intrin.h>
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Memory-order constraints accepted by atomic operations.
@@ -1124,7 +1125,7 @@ namespace hsd
     /// @param y Value whose dependency is discarded.
     /// @return A copy of `y` with no source dependency visible to the compiler.
     template <typename T>
-    static constexpr T kill_dependency(T y)
+    constexpr T kill_dependency(T y)
     {
         T _tmp{y};
         return _tmp;
@@ -1189,7 +1190,7 @@ namespace hsd
     /// @param obj Atomic object receiving the value.
     /// @param dest Value written to `obj`.
     template <typename T>
-    static inline void atomic_store(atomic<T>* obj,
+    inline void atomic_store(atomic<T>* obj,
         typename atomic<T>::value_type dest)
     {
         obj->store(dest);
@@ -1199,7 +1200,7 @@ namespace hsd
     /// @param obj Volatile atomic object receiving the value.
     /// @param dest Value written to `obj`.
     template <typename T>
-    static inline void atomic_store(volatile atomic<T>* obj,
+    inline void atomic_store(volatile atomic<T>* obj,
         typename atomic<T>::value_type dest)
     {
         obj->store(dest);
@@ -1210,7 +1211,7 @@ namespace hsd
     /// @param dest Value written to `obj`.
     /// @param order Memory order applied to the store.
     template <typename T>
-    static inline void atomic_store_explicit(atomic<T>* obj,
+    inline void atomic_store_explicit(atomic<T>* obj,
         typename atomic<T>::value_type dest, memory_order order)
     {
         obj->store(dest, order);
@@ -1221,7 +1222,7 @@ namespace hsd
     /// @param dest Value written to `obj`.
     /// @param order Memory order applied to the store.
     template <typename T>
-    static inline void atomic_store_explicit(volatile atomic<T>* obj,
+    inline void atomic_store_explicit(volatile atomic<T>* obj,
         typename atomic<T>::value_type dest, memory_order order)
     {
         obj->store(dest, order);
@@ -1231,7 +1232,7 @@ namespace hsd
     /// @param obj Atomic object read by the operation.
     /// @return The value observed by the load.
     template <typename T>
-    static inline T atomic_load(atomic<T>* obj)
+    inline T atomic_load(atomic<T>* obj)
     {
         return obj->load();
     }
@@ -1240,7 +1241,7 @@ namespace hsd
     /// @param obj Volatile atomic object read by the operation.
     /// @return The value observed by the load.
     template <typename T>
-    static inline T atomic_load(volatile atomic<T>* obj)
+    inline T atomic_load(volatile atomic<T>* obj)
     {
         return obj->load();
     }
@@ -1250,7 +1251,7 @@ namespace hsd
     /// @param order Memory order applied to the load.
     /// @return The value observed by the load.
     template <typename T>
-    static inline T atomic_load_explicit(
+    inline T atomic_load_explicit(
         atomic<T>* obj, memory_order order)
     {
         return obj->load(order);
@@ -1261,7 +1262,7 @@ namespace hsd
     /// @param order Memory order applied to the load.
     /// @return The value observed by the load.
     template <typename T>
-    static inline T atomic_load_explicit(
+    inline T atomic_load_explicit(
         volatile atomic<T>* obj, memory_order order)
     {
         return obj->load(order);
@@ -1272,7 +1273,7 @@ namespace hsd
     /// @param dest Replacement value.
     /// @return The value present before the exchange.
     template <typename T>
-    static inline T atomic_exchange(
+    inline T atomic_exchange(
         atomic<T>* obj, 
         typename atomic<T>::value_type dest)
     {
@@ -1284,7 +1285,7 @@ namespace hsd
     /// @param dest Replacement value.
     /// @return The value present before the exchange.
     template <typename T>
-    static inline T atomic_exchange(
+    inline T atomic_exchange(
         volatile atomic<T> *obj, 
         typename atomic<T>::value_type dest)
     {
@@ -1297,7 +1298,7 @@ namespace hsd
     /// @param order Memory order applied to the exchange.
     /// @return The value present before the exchange.
     template <typename T>
-    static inline T atomic_exchange_explicit(
+    inline T atomic_exchange_explicit(
         atomic<T>* obj,
         typename atomic<T>::value_type dest, 
         memory_order order)
@@ -1311,7 +1312,7 @@ namespace hsd
     /// @param order Memory order applied to the exchange.
     /// @return The value present before the exchange.
     template <typename T>
-    static inline T atomic_exchange_explicit(
+    inline T atomic_exchange_explicit(
         volatile atomic<T>* obj,
         typename atomic<T>::value_type dest, 
         memory_order order)
@@ -1325,7 +1326,7 @@ namespace hsd
     /// @param desired Replacement value when the comparison succeeds.
     /// @return Whether the replacement occurred.
     template <typename T>
-    static inline bool atomic_compare_exchange_weak(
+    inline bool atomic_compare_exchange_weak(
         atomic<T>* obj,
         typename atomic<T>::value_type* expected,
         typename atomic<T>::value_type desired)
@@ -1339,7 +1340,7 @@ namespace hsd
     /// @param desired Replacement value when the comparison succeeds.
     /// @return Whether the replacement occurred.
     template <typename T>
-    static inline bool atomic_compare_exchange_weak(
+    inline bool atomic_compare_exchange_weak(
         volatile atomic<T>* obj,
         typename atomic<T>::value_type* expected,
         typename atomic<T>::value_type desired)
@@ -1353,7 +1354,7 @@ namespace hsd
     /// @param desired Replacement value when the comparison succeeds.
     /// @return Whether the replacement occurred.
     template <typename T>
-    static inline bool atomic_compare_exchange_strong(
+    inline bool atomic_compare_exchange_strong(
         atomic<T>* obj,
         typename atomic<T>::value_type* expected,
         typename atomic<T>::value_type desired)
@@ -1367,7 +1368,7 @@ namespace hsd
     /// @param desired Replacement value when the comparison succeeds.
     /// @return Whether the replacement occurred.
     template <typename T>
-    static inline bool atomic_compare_exchange_strong(
+    inline bool atomic_compare_exchange_strong(
         volatile atomic<T>* obj,
         typename atomic<T>::value_type* expected,
         typename atomic<T>::value_type desired)
@@ -1383,7 +1384,7 @@ namespace hsd
     /// @param fail Order used after a failed comparison.
     /// @return Whether the replacement occurred.
     template <typename T>
-    static inline bool atomic_compare_exchange_weak_explicit(
+    inline bool atomic_compare_exchange_weak_explicit(
         atomic<T>* obj,
         typename atomic<T>::value_type* expected,
         typename atomic<T>::value_type desired,
@@ -1400,7 +1401,7 @@ namespace hsd
     /// @param fail Order used after a failed comparison.
     /// @return Whether the replacement occurred.
     template <typename T>
-    static inline bool atomic_compare_exchange_weak_explicit(
+    inline bool atomic_compare_exchange_weak_explicit(
         volatile atomic<T>* obj,
         typename atomic<T>::value_type* expected,
         typename atomic<T>::value_type desired,
@@ -1417,7 +1418,7 @@ namespace hsd
     /// @param fail Order used after a failed comparison.
     /// @return Whether the replacement occurred.
     template <typename T>
-    static inline bool atomic_compare_exchange_strong_explicit(
+    inline bool atomic_compare_exchange_strong_explicit(
         atomic<T>* obj,
         typename atomic<T>::value_type* expected,
         typename atomic<T>::value_type desired,
@@ -1434,7 +1435,7 @@ namespace hsd
     /// @param fail Order used after a failed comparison.
     /// @return Whether the replacement occurred.
     template <typename T>
-    static inline bool atomic_compare_exchange_strong_explicit(
+    inline bool atomic_compare_exchange_strong_explicit(
         volatile atomic<T>* obj,
         typename atomic<T>::value_type* expected,
         typename atomic<T>::value_type desired,
@@ -1448,7 +1449,7 @@ namespace hsd
     /// @param arg Arithmetic increment or pointer distance.
     /// @return The value present before the addition.
     template <typename T>
-    static inline T atomic_fetch_add(
+    inline T atomic_fetch_add(
         atomic<T>* obj, 
         typename atomic<T>::difference_type arg)
     {
@@ -1460,7 +1461,7 @@ namespace hsd
     /// @param arg Arithmetic increment or pointer distance.
     /// @return The value present before the addition.
     template <typename T>
-    static inline T atomic_fetch_add(
+    inline T atomic_fetch_add(
         volatile atomic<T>* obj, 
         typename atomic<T>::difference_type arg)
     {
@@ -1473,7 +1474,7 @@ namespace hsd
     /// @param order Memory order applied to the operation.
     /// @return The value present before the addition.
     template <typename T>
-    static inline T atomic_fetch_add_explicit(
+    inline T atomic_fetch_add_explicit(
         atomic<T>* obj,
         typename atomic<T>::difference_type arg, 
         memory_order order)
@@ -1487,7 +1488,7 @@ namespace hsd
     /// @param order Memory order applied to the operation.
     /// @return The value present before the addition.
     template <typename T>
-    static inline T atomic_fetch_add_explicit(
+    inline T atomic_fetch_add_explicit(
         volatile atomic<T>* obj,
         typename atomic<T>::difference_type arg, 
         memory_order order)
@@ -1500,7 +1501,7 @@ namespace hsd
     /// @param arg Mask applied to the value.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_and(
+    inline T atomic_fetch_and(
         atomic<T>* obj, 
         typename atomic<T>::difference_type arg)
     {
@@ -1512,7 +1513,7 @@ namespace hsd
     /// @param arg Mask applied to the value.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_and(
+    inline T atomic_fetch_and(
         volatile atomic<T>* obj,
         typename atomic<T>::difference_type arg)
     {
@@ -1525,7 +1526,7 @@ namespace hsd
     /// @param order Memory order applied to the operation.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_and_explicit(
+    inline T atomic_fetch_and_explicit(
         atomic<T>* obj,
         typename atomic<T>::difference_type arg, 
         memory_order order)
@@ -1539,7 +1540,7 @@ namespace hsd
     /// @param order Memory order applied to the operation.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_and_explicit(
+    inline T atomic_fetch_and_explicit(
         volatile atomic<T>* obj,
         typename atomic<T>::difference_type arg, 
         memory_order order)
@@ -1552,7 +1553,7 @@ namespace hsd
     /// @param arg Mask applied to the value.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_or(
+    inline T atomic_fetch_or(
         atomic<T>* obj,
         typename atomic<T>::difference_type arg)
     {
@@ -1564,7 +1565,7 @@ namespace hsd
     /// @param arg Mask applied to the value.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_or(
+    inline T atomic_fetch_or(
         volatile atomic<T>* obj,
         typename atomic<T>::difference_type arg)
     {
@@ -1577,7 +1578,7 @@ namespace hsd
     /// @param order Memory order applied to the operation.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_or_explicit(
+    inline T atomic_fetch_or_explicit(
         atomic<T>* obj,
         typename atomic<T>::difference_type arg,
          memory_order order)
@@ -1591,7 +1592,7 @@ namespace hsd
     /// @param order Memory order applied to the operation.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_or_explicit(
+    inline T atomic_fetch_or_explicit(
         volatile atomic<T>* obj,
         typename atomic<T>::difference_type arg, 
         memory_order order)
@@ -1604,7 +1605,7 @@ namespace hsd
     /// @param arg Mask applied to the value.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_xor(
+    inline T atomic_fetch_xor(
         atomic<T>* obj,
         typename atomic<T>::difference_type arg)
     {
@@ -1616,7 +1617,7 @@ namespace hsd
     /// @param arg Mask applied to the value.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_xor(
+    inline T atomic_fetch_xor(
         volatile atomic<T>* obj,
         typename atomic<T>::difference_type arg)
     {
@@ -1629,7 +1630,7 @@ namespace hsd
     /// @param order Memory order applied to the operation.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_xor_explicit(
+    inline T atomic_fetch_xor_explicit(
         atomic<T>* obj,
         typename atomic<T>::difference_type arg, 
         memory_order order)
@@ -1643,7 +1644,7 @@ namespace hsd
     /// @param order Memory order applied to the operation.
     /// @return The value present before the operation.
     template <typename T>
-    static inline T atomic_fetch_xor_explicit(
+    inline T atomic_fetch_xor_explicit(
         volatile atomic<T>* obj,
         typename atomic<T>::difference_type arg,
          memory_order order)
@@ -1719,7 +1720,7 @@ namespace hsd
     /// @brief Sequentially consistent atomic flag test-and-set.
     /// @param flag Flag to set.
     /// @return Previous flag state.
-    static inline bool atomic_flag_test_and_set(atomic_flag* flag)
+    inline bool atomic_flag_test_and_set(atomic_flag* flag)
     {
         return flag->test_and_set();
     }
@@ -1727,7 +1728,7 @@ namespace hsd
     /// @brief Volatile sequentially consistent atomic flag test-and-set.
     /// @param flag Volatile flag to set.
     /// @return Previous flag state.
-    static inline bool atomic_flag_test_and_set(volatile atomic_flag* flag)
+    inline bool atomic_flag_test_and_set(volatile atomic_flag* flag)
     {
         return flag->test_and_set();
     }
@@ -1736,7 +1737,7 @@ namespace hsd
     /// @param flag Flag to set.
     /// @param order Ordering applied to the operation.
     /// @return Previous flag state.
-    static inline bool atomic_flag_test_and_set_explicit(
+    inline bool atomic_flag_test_and_set_explicit(
         atomic_flag* flag, memory_order order)
     {
         return flag->test_and_set(order);
@@ -1746,7 +1747,7 @@ namespace hsd
     /// @param flag Volatile flag to set.
     /// @param order Ordering applied to the operation.
     /// @return Previous flag state.
-    static inline bool atomic_flag_test_and_set_explicit(
+    inline bool atomic_flag_test_and_set_explicit(
         volatile atomic_flag* flag, memory_order order)
     {
         return flag->test_and_set(order);
@@ -1754,14 +1755,14 @@ namespace hsd
 
     /// @brief Sequentially consistent atomic flag clear.
     /// @param flag Flag to clear.
-    static inline void atomic_flag_clear(atomic_flag* flag)
+    inline void atomic_flag_clear(atomic_flag* flag)
     {
         flag->clear();
     }
 
     /// @brief Volatile sequentially consistent atomic flag clear.
     /// @param flag Volatile flag to clear.
-    static inline void atomic_flag_clear(volatile atomic_flag* flag)
+    inline void atomic_flag_clear(volatile atomic_flag* flag)
     {
         flag->clear();
     }
@@ -1769,7 +1770,7 @@ namespace hsd
     /// @brief Atomic flag clear with an explicit memory order.
     /// @param flag Flag to clear.
     /// @param order Ordering applied to the operation.
-    static inline void atomic_flag_clear_explicit(
+    inline void atomic_flag_clear_explicit(
         atomic_flag* flag, memory_order order)
     {
         flag->clear(order);
@@ -1778,7 +1779,7 @@ namespace hsd
     /// @brief Volatile atomic flag clear with an explicit memory order.
     /// @param flag Volatile flag to clear.
     /// @param order Ordering applied to the operation.
-    static inline void atomic_flag_clear_explicit(
+    inline void atomic_flag_clear_explicit(
         volatile atomic_flag* flag, memory_order order)
     {
         flag->clear(order);
@@ -1787,7 +1788,7 @@ namespace hsd
     /// @brief Sequentially consistent atomic flag test.
     /// @param flag Flag to read.
     /// @return Current flag state.
-    static inline bool atomic_flag_test(atomic_flag* flag)
+    inline bool atomic_flag_test(atomic_flag* flag)
     {
         return flag->test();
     }
@@ -1795,7 +1796,7 @@ namespace hsd
     /// @brief Volatile sequentially consistent atomic flag test.
     /// @param flag Volatile flag to read.
     /// @return Current flag state.
-    static inline bool atomic_flag_test(volatile atomic_flag* flag)
+    inline bool atomic_flag_test(volatile atomic_flag* flag)
     {
         return flag->test();
     }
@@ -1804,7 +1805,7 @@ namespace hsd
     /// @param flag Flag to read.
     /// @param order Ordering applied to the operation.
     /// @return Current flag state.
-    static inline bool atomic_flag_test_explicit(
+    inline bool atomic_flag_test_explicit(
         atomic_flag* flag, memory_order order)
     {
         return flag->test(order);
@@ -1814,7 +1815,7 @@ namespace hsd
     /// @param flag Volatile flag to read.
     /// @param order Ordering applied to the operation.
     /// @return Current flag state.
-    static inline bool atomic_flag_test_explicit(
+    inline bool atomic_flag_test_explicit(
         volatile atomic_flag* flag, memory_order order)
     {
         return flag->test(order);

@@ -7,6 +7,7 @@
 
 #include "../Base/Utility.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     // Could be replaced by static_basic_string
@@ -108,7 +109,7 @@ namespace hsd
         /// @tparam fmt - Structural `basic_string_literal` parsed from the literal text.
         /// @return A closure returning `fmt`, evaluated where the format is consumed.
         template <hsd::basic_string_literal fmt>
-        static constexpr auto operator""_fmt()
+        constexpr auto operator""_fmt()
         {
             return [] { return fmt; };
         }

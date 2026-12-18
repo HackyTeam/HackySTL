@@ -19,6 +19,7 @@
 #include <errno.h>
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     #if defined(HSD_PLATFORM_WINDOWS)
@@ -46,7 +47,7 @@ namespace hsd
     {
         /// @brief Returns the last Win32 error code for the calling thread.
         /// @return Value from `GetLastError()`.
-        static inline auto file_error_code()
+        inline auto file_error_code()
         {
             return ::GetLastError();
         }
@@ -54,7 +55,7 @@ namespace hsd
         /// @brief Formats the last Win32 error code as a human-readable message.
         /// @return Pointer to a static, thread-unsafe message buffer valid until
         /// the next call to this function.
-        static inline const char* file_error_msg()
+        inline const char* file_error_msg()
         {
             static char _msg_buf[256]{};
             
@@ -361,14 +362,14 @@ namespace hsd
     {
         /// @brief Returns the last `errno` value set by a failed syscall.
         /// @return Current value of `errno`.
-        static inline auto file_error_code()
+        inline auto file_error_code()
         {
             return errno;
         }
 
         /// @brief Formats the last `errno` value as a human-readable message.
         /// @return Pointer to the C library's static `strerror` message buffer.
-        static inline const char* file_error_msg()
+        inline const char* file_error_msg()
         {
             return strerror(file_error_code());
         }

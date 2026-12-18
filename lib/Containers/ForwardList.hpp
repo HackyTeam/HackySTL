@@ -7,23 +7,13 @@
 
 #include "../Base/Allocator.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     template < typename T, typename Allocator > class forward_list;
 
     namespace forward_list_detail
     {
-        /// @brief Error tag returned when an operation targets a null iterator.
-        struct bad_iterator
-        {
-            /// @brief Diagnostic message describing a null iterator access.
-            /// @return Human-readable description of the failure.
-            const char* operator()() const
-            {
-                return "Null pointer access denied";
-            }
-        };
-
         /// @brief Singly linked node owning one element of a `forward_list`.
         /// @tparam T - Type of the stored element.
         template <typename T>

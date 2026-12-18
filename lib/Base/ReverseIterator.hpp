@@ -9,6 +9,7 @@
 
 #include "Concepts.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Reverse iterator over contiguous storage.

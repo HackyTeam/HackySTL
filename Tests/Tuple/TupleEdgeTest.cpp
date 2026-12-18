@@ -4,6 +4,14 @@
 #include <Wrappers/Pair.hpp>
 #include <Wrappers/Tuple.hpp>
 
+// The library's ElementConstructible lives in hsd. A global concept with the same name
+// must not clash with it, so this file compiles only when the library keeps the name out
+// of the global namespace.
+template <typename T>
+concept ElementConstructible = true;
+
+static_assert(hsd::ElementConstructible<hsd::i32, hsd::i32>);
+
 // Regression tests: tie with several references, make_tuple from const lvalues,
 // and equality of pairs of ordinary types.
 int main()

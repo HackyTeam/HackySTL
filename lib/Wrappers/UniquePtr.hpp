@@ -8,6 +8,7 @@
 #include "../Base/Allocator.hpp"
 #include "../Base/Concepts.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace unique_detail
@@ -367,7 +368,7 @@ namespace hsd
     /// @return A unique owner for the newly constructed object.
     template < typename T, typename Allocator = allocator, typename... Args >
     requires (DefaultConstructible<Allocator> && IsSame<remove_array_t<T>, T>)
-    static constexpr typename MakeUniq<T, Allocator>::single_object 
+    constexpr typename MakeUniq<T, Allocator>::single_object 
     make_unique(Args&&... args)
     {
         Allocator _alloc;
@@ -386,7 +387,7 @@ namespace hsd
     /// @return A unique owner for the newly constructed object.
     template < typename T, typename Allocator = allocator, typename U, typename... Args >
     requires (IsSame<remove_array_t<T>, T> && IsSame<Allocator, U>)
-    static constexpr typename MakeUniq<T, Allocator>::single_object 
+    constexpr typename MakeUniq<T, Allocator>::single_object 
     make_unique(U& alloc, Args&&... args)
     {
         using alloc_traits = allocator_traits<Allocator, remove_array_t<T>>;
@@ -403,7 +404,7 @@ namespace hsd
     /// @return A unique owner for the newly allocated array.
     template < typename T, typename Allocator = allocator >
     requires (DefaultConstructible<Allocator> && !IsSame<remove_array_t<T>, T>)
-    static constexpr typename MakeUniq<T, Allocator>::array 
+    constexpr typename MakeUniq<T, Allocator>::array 
     make_unique(usize size)
     {
         Allocator _alloc;
@@ -416,7 +417,7 @@ namespace hsd
     /// @return A unique owner for the newly allocated array.
     template < typename T, typename Allocator = allocator, typename U >
     requires (!IsSame<remove_array_t<T>, T> && IsSame<Allocator, U>)
-    static constexpr typename MakeUniq<T, Allocator>::array 
+    constexpr typename MakeUniq<T, Allocator>::array 
     make_unique(U& alloc, usize size)
     {
         return {alloc, size};
@@ -426,6 +427,6 @@ namespace hsd
     /// @details Bounded arrays (e.g. `T[N]`) have no runtime-configurable extent,
     /// so this overload is disabled via `MakeUniq`'s `invalid_type` marker.
     template <typename T, typename Allocator = allocator, typename... Args>
-    static constexpr typename MakeUniq<T, Allocator>::invalid_type 
+    constexpr typename MakeUniq<T, Allocator>::invalid_type 
     make_unique(const Allocator&, Args&&...) = delete;
 } // namespace hsd

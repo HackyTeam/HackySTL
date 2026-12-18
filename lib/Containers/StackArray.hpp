@@ -8,6 +8,7 @@
 #include "../Base/Result.hpp"
 #include "../Wrappers/Reference.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Fixed-size inline array with checked access and fill.
@@ -162,7 +163,7 @@ namespace hsd
     /// @details Swaps element-by-element via the generic hsd::swap; both
     /// arrays share the same fixed size, so no reallocation can occur.
     template <typename T, usize N>
-    static constexpr void swap(stack_array<T, N>& first, stack_array<T, N>& second)
+    constexpr void swap(stack_array<T, N>& first, stack_array<T, N>& second)
     {
         for (usize _index = 0; _index < N; _index++)
         {

@@ -14,6 +14,7 @@
  *  @details The macro is defined only inside the callable implementation.
  */
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Tag type marking a call argument that should use its stored default.

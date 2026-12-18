@@ -9,6 +9,7 @@
 #include "../Containers/UnorderedMap.hpp"
 #include "../Base/Result.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Nonblocking TCP listening server with child-socket iteration.

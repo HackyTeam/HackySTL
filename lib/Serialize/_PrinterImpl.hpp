@@ -9,6 +9,7 @@
 #include "ToString.hpp"
 #include "../Base/Unicode.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Character type used by a resolved `format_output` instantiation.
@@ -61,7 +62,7 @@ namespace hsd
     /// not one past the end.
     ///
     template <typename CharT>
-    static constexpr CharT* _print_to_impl(CharT* dest, const auto& str)
+    constexpr CharT* _print_to_impl(CharT* dest, const auto& str)
     {
         for (const CharT _chr : str)
         {
@@ -84,7 +85,7 @@ namespace hsd
     ///
     template <format_output fmt, typename CharT>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && fmt.tag == decltype(fmt)::none)
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz)
     {
         usize _write_sz = (fmt.format.size() + fmt.style.size() + fmt.reset.size() - 3);
 
@@ -117,7 +118,7 @@ namespace hsd
     ///
     template <format_output fmt, typename CharT, FormatIntegral T>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && integral_tag_ok<fmt>())
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, T&& val)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, T&& val)
     {
         using FmtType = decltype(fmt);
 
@@ -166,7 +167,7 @@ namespace hsd
     ///
     template <format_output fmt, typename CharT, FloatingPointType T>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && floating_tag_ok<fmt>())
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, T&& val)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, T&& val)
     {
         using FmtType = decltype(fmt);
 
@@ -221,7 +222,7 @@ namespace hsd
     ///
     template <format_output fmt, typename CharT, CharacterType T>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && fmt.tag == decltype(fmt)::none)
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const T* val)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const T* val)
     {
         // The style escape before the value and the reset escape after it need room,
         // and the terminator after the value needs one position more than its characters.
@@ -265,7 +266,7 @@ namespace hsd
     ///
     template <format_output fmt, typename CharT, CharacterType T>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && fmt.tag == decltype(fmt)::none)
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, T&& val)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, T&& val)
     {
         const T _arr[] = {val, '\0'}; 
         return print_to<fmt, CharT>(str, sz, _arr);

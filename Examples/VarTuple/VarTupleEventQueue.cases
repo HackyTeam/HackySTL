@@ -1,0 +1,14 @@
+Case = Handle mixed events in order, remove the handled ones, and read the new offsets
+Input =
+Output = "queued 4 events in 32 bytes
+key 7
+click 10 20
+scroll -1.5
+click 30 40
+erased handled events: ok=yes
+remaining 0 at offset 0
+remaining 1 at offset 8
+remaining bytes: 16
+erased scroll: ok=yes
+events: 1, bytes: 8
+click 30 40"

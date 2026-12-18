@@ -2,20 +2,27 @@
 
 /// @file Utility.hpp
 /// @brief Core forwarding, lifetime, memory, and generic utility operations.
-/// @details Provides move/forward, construct_at, aligned raw allocation,
+/// @details Provides move/forward, construct_at, start_lifetime_as, aligned raw allocation,
 /// address, swap, copy, search, and constant-evaluation helpers used broadly.
 
 #include "TypeTraits.hpp"
 
 // Required to unlock std::construct_at which
-// allows us to in-place construct at compile time
+// allows us to in-place construct at compile time.
+// <memory> declares it but is heavy, so the internal header of the standard
+// library in use is included when it exists. <memory> is the fallback.
 #if __has_include(<bits/stl_construct.h>)
 #include <bits/stl_construct.h>
+#elif __has_include(<__memory/construct_at.h>)
+#include <__memory/construct_at.h>
 #elif __has_include(<xutility>)
 #include <xutility>
+#else
+#include <memory>
 #endif
 
 #include <new>
+#include <version>
 
 #if !defined(HSD_COMPILER_GCC) && !defined(HSD_COMPILER_CLANG)
 #include <string.h>
@@ -26,6 +33,7 @@
 #undef max
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     ///
@@ -36,7 +44,7 @@ namespace hsd
     /// @return An rvalue reference to `val`.
     ///
     template <typename T>
-    static constexpr remove_reference_t<T>&& move(T&& val)
+    constexpr remove_reference_t<T>&& move(T&& val)
     {
         return static_cast<remove_reference_t<T>&&>(val);
     }
@@ -49,7 +57,7 @@ namespace hsd
     /// @return A prvalue copy constructed from `val` as an rvalue.
     ///
     template <typename T>
-    static constexpr remove_reference_t<T> release(T&& val)
+    constexpr remove_reference_t<T> release(T&& val)
     {
         return static_cast<remove_reference_t<T>&&>(val);
     }
@@ -62,7 +70,7 @@ namespace hsd
     /// @return `val` cast to `T&&`.
     ///
     template <typename T>
-    static constexpr T&& forward(remove_reference_t<T>& val)
+    constexpr T&& forward(remove_reference_t<T>& val)
     {
         return static_cast<T&&>(val);
     }
@@ -75,7 +83,7 @@ namespace hsd
     /// @return `val` cast to `T&&`.
     ///
     template <typename T>
-    static constexpr T&& forward(remove_reference_t<T>&& val)
+    constexpr T&& forward(remove_reference_t<T>&& val)
     {
         return static_cast<T&&>(val);
     }
@@ -90,7 +98,7 @@ namespace hsd
     /// @return The value `target` held before the call.
     ///
     template <typename T, typename U = T>
-    static constexpr T exchange(T& target, U&& new_val) noexcept
+    constexpr T exchange(T& target, U&& new_val) noexcept
     {
         T tmp = hsd::move(target);
         target = hsd::forward<U>(new_val);
@@ -108,7 +116,7 @@ namespace hsd
     /// @return An iterator one past the last written element.
     ///
     template <typename InIt, typename OutIt>
-    static constexpr OutIt move(InIt first, InIt last, OutIt dest)
+    constexpr OutIt move(InIt first, InIt last, OutIt dest)
     {
         while (first != last) 
             *dest++ = hsd::move(*first++);
@@ -121,7 +129,7 @@ namespace hsd
     ///
     /// @return `true` during constant evaluation, `false` at runtime.
     ///
-    [[nodiscard]] static constexpr bool is_constant_evaluated()
+    [[nodiscard]] constexpr bool is_constant_evaluated()
     {
         return __builtin_is_constant_evaluated();
     }
@@ -134,7 +142,7 @@ namespace hsd
     /// @return A `To` value with the same bit pattern as `from`.
     ///
     template <typename To>
-    [[nodiscard]] static constexpr auto bit_cast(auto from)
+    [[nodiscard]] constexpr auto bit_cast(auto from)
     {
         return __builtin_bit_cast(To, from);
     }
@@ -152,7 +160,7 @@ namespace hsd
     /// @return A pointer that refers to the object now stored at `ptr`.
     ///
     template <typename T>
-    [[nodiscard]] static constexpr T* launder(T* ptr) noexcept
+    [[nodiscard]] constexpr T* launder(T* ptr) noexcept
     {
         #if defined(HSD_COMPILER_GCC) || defined(HSD_COMPILER_CLANG)
         return __builtin_launder(ptr);
@@ -175,7 +183,7 @@ namespace hsd
     /// `val` is zero.
     ///
     template <typename T> requires (is_unsigned<T>::value)
-    [[nodiscard]] static constexpr i32 countr_zero(T val) noexcept
+    [[nodiscard]] constexpr i32 countr_zero(T val) noexcept
     {
         constexpr i32 _digits = static_cast<i32>(sizeof(T) * 8);
 
@@ -227,7 +235,7 @@ namespace hsd
     /// `val` is zero.
     ///
     template <typename T> requires (is_unsigned<T>::value)
-    [[nodiscard]] static constexpr i32 countl_zero(T val) noexcept
+    [[nodiscard]] constexpr i32 countl_zero(T val) noexcept
     {
         constexpr i32 _digits = static_cast<i32>(sizeof(T) * 8);
 
@@ -275,9 +283,21 @@ namespace hsd
     /// allocation that follows reports the failure.
     /// @param value Minimum capacity needed.
     /// @return Smallest power of two not below `value` (at least one).
-    static constexpr usize pow2_ceil(usize value)
+    constexpr usize pow2_ceil(usize value)
     {
-        value |= 2;
+        if (value <= 1)
+        {
+            return 1;
+        }
+
+        // The next power of two above this bit does not fit in usize.
+        constexpr usize _top_bit = static_cast<usize>(1) << (8 * sizeof(value) - 1);
+
+        if (value > _top_bit)
+        {
+            return value;
+        }
+
         constexpr usize _bit_length = 8 * sizeof(value);
         return static_cast<usize>(1) << (_bit_length - countl_zero(value - 1));
     }
@@ -291,14 +311,14 @@ namespace hsd
     /// @param args - Arguments forwarded to `T`'s constructor.
     ///
     template <typename T, typename... Args>
-    static consteval void literal_construct(T& dest, Args&&... args)
+    inline consteval void literal_construct(T& dest, Args&&... args)
     {
         dest = T{hsd::forward<Args>(args)...};
     }
 
     /// @brief Deleted overload that rejects binding `as_const` to an rvalue.
     template <typename T>
-    static constexpr void as_const(T&&) = delete;
+    constexpr void as_const(T&&) = delete;
     
     ///
     /// @brief Gets a const-qualified reference to an lvalue.
@@ -308,7 +328,7 @@ namespace hsd
     /// @return A `const T&` referring to `val`.
     ///
     template <typename T>
-    static constexpr const T& as_const(T& val)
+    constexpr const T& as_const(T& val)
     {
         return val;
     }
@@ -321,7 +341,7 @@ namespace hsd
     /// @return A `const T*` with the same address as `val`.
     ///
     template <typename T>
-    static constexpr const T* as_const(T* val)
+    constexpr const T* as_const(T* val)
     {
         return val;
     }
@@ -334,7 +354,7 @@ namespace hsd
     /// @return A `const T&` referring to `val`.
     ///
     template <typename T>
-    static constexpr const T& as_const(const T& val)
+    constexpr const T& as_const(const T& val)
     {
         return val;
     }
@@ -347,7 +367,7 @@ namespace hsd
     /// @return A `const T*` with the same address as `val`.
     ///
     template <typename T>
-    static constexpr const T* as_const(const T* val)
+    constexpr const T* as_const(const T* val)
     {
         return val;
     }
@@ -360,7 +380,7 @@ namespace hsd
     /// @return The address of `value`.
     ///
     template <typename Type>
-    static constexpr const Type* addressof(const Type& value)
+    constexpr const Type* addressof(const Type& value)
     {
         return __builtin_addressof(value);
     }
@@ -373,7 +393,7 @@ namespace hsd
     /// @return The address of `value`.
     ///
     template <typename Type>
-    static constexpr Type* addressof(Type& value)
+    constexpr Type* addressof(Type& value)
     {
         return __builtin_addressof(value);
     }
@@ -386,7 +406,7 @@ namespace hsd
     /// @param second - Second object.
     ///
     template <typename T1>
-    static constexpr void swap(T1& first, T1& second) noexcept
+    constexpr void swap(T1& first, T1& second) noexcept
     {
         auto _tmp = hsd::move(first);
         first = hsd::move(second);
@@ -399,7 +419,7 @@ namespace hsd
     /// @param first - First object.
     /// @param second - Second object.
     ///
-    static constexpr void swap(auto& first, auto& second) noexcept
+    constexpr void swap(auto& first, auto& second) noexcept
     {
         auto _tmp = hsd::move(first);
         first = hsd::move(second);
@@ -417,7 +437,7 @@ namespace hsd
     /// @return An iterator one past the last written element.
     ///
     template <typename InIt, typename OutIt>
-    static constexpr OutIt copy(InIt first, InIt last, OutIt dest)
+    constexpr OutIt copy(InIt first, InIt last, OutIt dest)
     {
         while (first != last)
         { 
@@ -438,7 +458,7 @@ namespace hsd
     /// @return An iterator one past the last written element.
     ///
     template <typename InIt, typename OutIt>
-    static constexpr OutIt copy_n(InIt first, usize n, OutIt dest)
+    constexpr OutIt copy_n(InIt first, usize n, OutIt dest)
     {
         using value_type = remove_reference_t<decltype(*dest)>;
 
@@ -461,7 +481,7 @@ namespace hsd
     /// @return An iterator to the first match, or `last` when none is found.
     ///
     template <typename InIt, typename Pred>
-    static constexpr auto find(InIt first, InIt last, Pred&& pred)
+    constexpr auto find(InIt first, InIt last, Pred&& pred)
     {
         for (; first != last; ++first)
         {
@@ -481,7 +501,7 @@ namespace hsd
     /// @param value - Value assigned to each element.
     ///
     template <typename InIt, typename ValueType>
-    static constexpr void set(InIt first, InIt last, ValueType value)
+    constexpr void set(InIt first, InIt last, ValueType value)
     {
         for (; first != last; *first++ = value)
             ;
@@ -500,7 +520,7 @@ namespace hsd
     /// @return An iterator one past the last written element.
     ///
     template < typename InIt, typename OutIt, typename Pred >
-    static constexpr OutIt copy_if(InIt first, InIt last, OutIt dest, Pred pred)
+    constexpr OutIt copy_if(InIt first, InIt last, OutIt dest, Pred pred)
     {
         while (first != last) 
         {
@@ -523,7 +543,7 @@ namespace hsd
     /// @return A pointer to the first element.
     ///
     template <typename Elem, usize Count>
-    static constexpr Elem* begin(Elem (&arr)[Count])
+    constexpr Elem* begin(Elem (&arr)[Count])
     {
         return static_cast<Elem*>(arr);
     }
@@ -537,7 +557,7 @@ namespace hsd
     /// @return A pointer one past the last element.
     ///
     template <typename Elem, usize Count>
-    static constexpr Elem* end(Elem (&arr)[Count])
+    constexpr Elem* end(Elem (&arr)[Count])
     {
         return static_cast<Elem*>(arr) + Count;
     }
@@ -551,7 +571,7 @@ namespace hsd
     /// @return A pointer to the first element.
     ///
     template <typename Elem, usize Count>
-    static constexpr const Elem* begin(const Elem (&arr)[Count])
+    constexpr const Elem* begin(const Elem (&arr)[Count])
     {
         return static_cast<const Elem*>(arr);
     }
@@ -566,7 +586,7 @@ namespace hsd
     /// @return A pointer one past the last element.
     ///
     template <typename Elem, usize Count>
-    static constexpr const Elem* end(const Elem (&arr)[Count])
+    constexpr const Elem* end(const Elem (&arr)[Count])
     {
         return static_cast<const Elem*>(arr) + Count;
     }
@@ -581,9 +601,171 @@ namespace hsd
     /// @return `ptr`, cast to the constructed object's pointer type.
     ///
     template <typename T, typename... Args>
-    static constexpr auto construct_at(T* ptr, Args&&... args)
+    constexpr auto construct_at(T* ptr, Args&&... args)
     {
         return std::construct_at(ptr, hsd::forward<Args>(args)...);
+    }
+
+    ///
+    /// @brief Starts the lifetime of a `T` in storage that already holds its bytes.
+    ///
+    /// @tparam T - Implicit-lifetime type of the object to start.
+    /// @param ptr - Storage holding the bytes of a `T`, aligned for `T`.
+    /// @return `ptr` as a `T*`. The object's bytes are not changed.
+    ///
+    /// @details Wraps `std::start_lifetime_as`. On MSVC the wrapper calls the compiler
+    /// builtin that the standard function uses, because MSVC's `<xutility>` does not
+    /// declare that function. When the library lacks it, the call is a `static_cast`: the
+    /// address is the same, but no object is started, so the standard's guarantee does not
+    /// hold. Nothing is initialized.
+    ///
+    template <typename T>
+    inline T* start_lifetime_as(void* ptr) noexcept
+    {
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as<T>(ptr);
+#elif defined(__cpp_lib_start_lifetime_as)
+        return std::start_lifetime_as<T>(ptr);
+#else
+        return static_cast<T*>(ptr);
+#endif
+    }
+
+    ///
+    /// @brief Same as the `void*` overload, for storage that is `const`.
+    /// @tparam T - Implicit-lifetime type of the object to start.
+    /// @param ptr - Storage holding the bytes of a `T`, aligned for `T`.
+    /// @return `ptr` as a `const T*`.
+    ///
+    template <typename T>
+    inline const T* start_lifetime_as(const void* ptr) noexcept
+    {
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as<T>(ptr);
+#elif defined(__cpp_lib_start_lifetime_as)
+        return std::start_lifetime_as<T>(ptr);
+#else
+        return static_cast<const T*>(ptr);
+#endif
+    }
+
+    ///
+    /// @brief Same as the `void*` overload, for storage that is `volatile`.
+    /// @tparam T - Implicit-lifetime type of the object to start.
+    /// @param ptr - Storage holding the bytes of a `T`, aligned for `T`.
+    /// @return `ptr` as a `volatile T*`.
+    ///
+    template <typename T>
+    inline volatile T* start_lifetime_as(volatile void* ptr) noexcept
+    {
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as<T>(ptr);
+#elif defined(__cpp_lib_start_lifetime_as)
+        return std::start_lifetime_as<T>(ptr);
+#else
+        return static_cast<volatile T*>(ptr);
+#endif
+    }
+
+    ///
+    /// @brief Same as the `void*` overload, for storage that is `const volatile`.
+    /// @tparam T - Implicit-lifetime type of the object to start.
+    /// @param ptr - Storage holding the bytes of a `T`, aligned for `T`.
+    /// @return `ptr` as a `const volatile T*`.
+    ///
+    template <typename T>
+    inline const volatile T* start_lifetime_as(const volatile void* ptr) noexcept
+    {
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as<T>(ptr);
+#elif defined(__cpp_lib_start_lifetime_as)
+        return std::start_lifetime_as<T>(ptr);
+#else
+        return static_cast<const volatile T*>(ptr);
+#endif
+    }
+
+    ///
+    /// @brief Starts the lifetime of `count` consecutive `T` objects in storage that
+    /// already holds their bytes.
+    ///
+    /// @tparam T - Implicit-lifetime type of the objects to start.
+    /// @param ptr - Storage holding the bytes of `count` objects of type `T`, aligned for `T`.
+    /// @param count - Number of objects to start.
+    /// @return `ptr` as a `T*`, pointing at the first object. The bytes are not changed.
+    ///
+    /// @details Wraps `std::start_lifetime_as_array`, calling the MSVC builtin on MSVC. Without
+    /// that function, the call is a `static_cast`, with the same caveat as `start_lifetime_as`.
+    ///
+    template <typename T>
+    inline T* start_lifetime_as_array(void* ptr, [[maybe_unused]] usize count) noexcept
+    {
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as_array<T>(ptr, count);
+#elif defined(__cpp_lib_start_lifetime_as)
+        return std::start_lifetime_as_array<T>(ptr, count);
+#else
+        return static_cast<T*>(ptr);
+#endif
+    }
+
+    ///
+    /// @brief Same as the `void*` overload, for storage that is `const`.
+    /// @tparam T - Implicit-lifetime type of the objects to start.
+    /// @param ptr - Storage holding the bytes of `count` objects of type `T`, aligned for `T`.
+    /// @param count - Number of objects to start.
+    /// @return `ptr` as a `const T*`, pointing at the first object.
+    ///
+    template <typename T>
+    inline const T* start_lifetime_as_array(const void* ptr, [[maybe_unused]] usize count) noexcept
+    {
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as_array<T>(ptr, count);
+#elif defined(__cpp_lib_start_lifetime_as)
+        return std::start_lifetime_as_array<T>(ptr, count);
+#else
+        return static_cast<const T*>(ptr);
+#endif
+    }
+
+    ///
+    /// @brief Same as the `void*` overload, for storage that is `volatile`.
+    /// @tparam T - Implicit-lifetime type of the objects to start.
+    /// @param ptr - Storage holding the bytes of `count` objects of type `T`, aligned for `T`.
+    /// @param count - Number of objects to start.
+    /// @return `ptr` as a `volatile T*`, pointing at the first object.
+    ///
+    template <typename T>
+    inline volatile T* start_lifetime_as_array(
+        volatile void* ptr, [[maybe_unused]] usize count) noexcept
+    {
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as_array<T>(ptr, count);
+#elif defined(__cpp_lib_start_lifetime_as)
+        return std::start_lifetime_as_array<T>(ptr, count);
+#else
+        return static_cast<volatile T*>(ptr);
+#endif
+    }
+
+    ///
+    /// @brief Same as the `void*` overload, for storage that is `const volatile`.
+    /// @tparam T - Implicit-lifetime type of the objects to start.
+    /// @param ptr - Storage holding the bytes of `count` objects of type `T`, aligned for `T`.
+    /// @param count - Number of objects to start.
+    /// @return `ptr` as a `const volatile T*`, pointing at the first object.
+    ///
+    template <typename T>
+    inline const volatile T* start_lifetime_as_array(
+        const volatile void* ptr, [[maybe_unused]] usize count) noexcept
+    {
+#if defined(HSD_COMPILER_MSVC) && defined(__cpp_lib_start_lifetime_as)
+        return __builtin_start_lifetime_as_array<T>(ptr, count);
+#elif defined(__cpp_lib_start_lifetime_as)
+        return std::start_lifetime_as_array<T>(ptr, count);
+#else
+        return static_cast<const volatile T*>(ptr);
+#endif
     }
 
     ///
@@ -597,7 +779,7 @@ namespace hsd
     /// @param ptr - Pointer to a live object of type `T`.
     ///
     template <typename T>
-    static constexpr void destroy_at(T* ptr)
+    constexpr void destroy_at(T* ptr)
     {
         if constexpr (hsd::is_array<T>::value)
 	    {
@@ -625,7 +807,7 @@ namespace hsd
     /// @param dest - Uninitialized storage with room for `n` elements.
     ///
     template <typename T>
-    static constexpr void copy_trivial_n(const T* first, usize n, T* dest)
+    constexpr void copy_trivial_n(const T* first, usize n, T* dest)
     {
         if (n == 0)
         {
@@ -662,7 +844,7 @@ namespace hsd
     /// @param alignment - Required allocation alignment.
     /// @return The allocated address, or `nullptr` on failure.
     ///
-    static inline void* new_allocate(
+    inline void* new_allocate(
         usize size, [[maybe_unused]] usize alignment)
     {
         #ifdef __cpp_aligned_new
@@ -687,7 +869,7 @@ namespace hsd
     /// @param size - Byte count passed to `new_allocate`.
     /// @param alignment - Alignment passed to `new_allocate`.
     ///
-    static inline void delete_deallocate(
+    inline void delete_deallocate(
         void* ptr, [[maybe_unused]] usize size,
         [[maybe_unused]] usize alignment)
     {
@@ -713,12 +895,41 @@ namespace hsd
     }
 
     ///
+    /// @brief Rounds `value` up to the next multiple of `alignment`.
+    ///
+    /// @details `alignment` must be a power of two. The sum `value + alignment - 1`
+    /// must not overflow, or the result wraps around.
+    ///
+    /// @param value - Value to round up.
+    /// @param alignment - Power-of-two alignment.
+    /// @return The smallest multiple of `alignment` not below `value`.
+    ///
+    constexpr usize align_up(usize value, usize alignment)
+    {
+        return (value + alignment - 1) & ~(alignment - 1);
+    }
+
+    ///
+    /// @brief Rounds `value` down to the previous multiple of `alignment`.
+    ///
+    /// @details `alignment` must be a power of two.
+    ///
+    /// @param value - Value to round down.
+    /// @param alignment - Power-of-two alignment.
+    /// @return The largest multiple of `alignment` not above `value`.
+    ///
+    constexpr usize align_down(usize value, usize alignment)
+    {
+        return value & ~(alignment - 1);
+    }
+
+    ///
     /// @brief Invokes `func` for each element of a const range.
     ///
     /// @param arr - Range whose elements are visited; must support range-for.
     /// @param func - Callable invoked with a `const` reference to each element.
     ///
-    static constexpr void for_each(const auto& arr, auto&& func)
+    constexpr void for_each(const auto& arr, auto&& func)
     {
         for (const auto& _iter : arr)
         {
@@ -732,7 +943,7 @@ namespace hsd
     /// @param arr - Range whose elements are visited; must support range-for.
     /// @param func - Callable invoked with a mutable reference to each element.
     ///
-    static constexpr void for_each(auto& arr, auto&& func)
+    constexpr void for_each(auto& arr, auto&& func)
     {
         for (auto& _iter : arr)
         {

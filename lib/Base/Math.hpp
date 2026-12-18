@@ -9,6 +9,7 @@
 #include "Concepts.hpp"
 #include <cmath>
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @namespace hsd::math
@@ -82,7 +83,7 @@ namespace hsd
         /// @param value The input value.
         /// @return The arctangent of `value`, in the range [-π/2, π/2].
         template <NumericType T>
-        static constexpr auto atan(T value);
+        constexpr auto atan(T value);
         /// @brief Computes the square root of `value`.
         /// @details Dispatches to the constexpr implementation during constant evaluation
         /// and to `std::sqrt` otherwise.
@@ -90,14 +91,14 @@ namespace hsd
         /// @param value The input value.
         /// @return The non-negative square root of `value`, or NaN if `value` is negative.
         template <NumericType T>
-        static constexpr auto sqrt(T value);
+        constexpr auto sqrt(T value);
 
         /// @brief Computes the absolute value of `value`.
         /// @tparam T A numeric type.
         /// @param value The input value.
         /// @return `-value` if `value < 0`, otherwise `value`.
         template <NumericType T>
-        static constexpr auto abs(const T& value)
+        constexpr auto abs(const T& value)
         {
             return value < 0 ? -value : value;
         }
@@ -108,7 +109,7 @@ namespace hsd
         /// @param second The second value.
         /// @return `first` if `first < second`, otherwise `second`.
         template <NumericType T1>
-        static constexpr T1 min(const T1& first, const T1& second)
+        constexpr T1 min(const T1& first, const T1& second)
         {
             return first < second ? first : second;
         }
@@ -119,7 +120,7 @@ namespace hsd
         /// @param second The second value.
         /// @return `first` if `first > second`, otherwise `second`.
         template <NumericType T1>
-        static constexpr T1 max(const T1& first, const T1& second)
+        constexpr T1 max(const T1& first, const T1& second)
         {
             return first > second ? first : second;
         }
@@ -128,7 +129,7 @@ namespace hsd
         /// @details Relies on the IEEE-754 property that NaN never compares equal to itself.
         /// @param val The value to test.
         /// @return `true` if `val != val`, `false` otherwise.
-        static constexpr bool is_nan(NumericType auto val)
+        constexpr bool is_nan(NumericType auto val)
         {
             return val != val;
         }
@@ -143,31 +144,31 @@ namespace hsd
             /// @param size The input value.
             /// @return The product of the integers from 2 to `size`, or 1 if `size < 2`.
             template <NumericType T>
-            static constexpr auto factorial(usize size);
+            constexpr auto factorial(usize size);
             /// @brief Rounds `value` down to the nearest integer.
             /// @tparam T A floating-point type.
             /// @param value The input value.
             /// @return The largest integral value not greater than `value`; NaN/Inf are passed through.
             template <FloatingPointType T>
-            static constexpr auto floor(const T& value);
+            constexpr auto floor(const T& value);
             /// @brief Computes the base-e exponential of `value`.
             /// @tparam T A numeric type.
             /// @param value The input value.
             /// @return e raised to the power `value`.
             template <NumericType T>
-            static constexpr auto exp(T value);
+            constexpr auto exp(T value);
             /// @brief Computes the natural logarithm of `value`.
             /// @tparam T A numeric type.
             /// @param value The input value.
             /// @return The natural logarithm of `value`; NaN for negative inputs, -infinity for zero.
             template <NumericType T>
-            static constexpr auto log(T value);
+            constexpr auto log(T value);
             /// @brief Computes the natural logarithm of the gamma function of `value`.
             /// @tparam T A numeric type.
             /// @param value The input value.
             /// @return ln(Γ(value)).
             template <NumericType T>
-            static constexpr auto lgamma(const T& value);
+            constexpr auto lgamma(const T& value);
 
             /// @namespace hsd::math::constexpr_math::ctmath_detail
             /// @brief Private helper routines backing the `constexpr_math` public functions.
@@ -179,7 +180,7 @@ namespace hsd
                 /// @param value The input value.
                 /// @return -1 if negative, 1 if positive, 0 if zero.
                 template <NumericType T>
-                static constexpr auto sgn(const T& value)
+                constexpr auto sgn(const T& value)
                 {
                     if (value != 0)
                     {
@@ -197,7 +198,7 @@ namespace hsd
                 /// @param value The input value.
                 /// @return `true` if the sign bit is set (negative or -0), `false` otherwise.
                 template <FloatingPointType T>
-                static constexpr bool sign_bit(const T& value)
+                constexpr bool sign_bit(const T& value)
                 {
                     return bit_cast<u32>(static_cast<f32>(value)) >> 31;
                 }
@@ -208,7 +209,7 @@ namespace hsd
                 /// @param value The input value.
                 /// @return `value - floor(value)`, adjusted by ±1 when that remainder is >= 0.5.
                 template <FloatingPointType T>
-                static constexpr auto find_fraction(const T& value)
+                constexpr auto find_fraction(const T& value)
                 {
                     if (math::abs(value - constexpr_math::floor(value)) >= static_cast<T>(0.5))
                     {
@@ -226,7 +227,7 @@ namespace hsd
                 /// @param value The input value.
                 /// @return `value` rounded to the nearest integer, as an `i64`.
                 template <FloatingPointType T>
-                static constexpr auto find_whole(const T& value)
+                constexpr auto find_whole(const T& value)
                 {
                     if (math::abs(value - constexpr_math::floor(value)) >= static_cast<T>(0.5))
                     {
@@ -246,7 +247,7 @@ namespace hsd
                 /// @param exp_term The remaining (non-negative) exponent.
                 /// @return `base` raised to the original exponent, multiplied into `val`.
                 template < NumericType T1, IntegralType T2 >
-                static constexpr T1 pow_int_compute_rec(
+                constexpr T1 pow_int_compute_rec(
                     const T1& base, const T1& val, const T2& exp_term)
                 {
                     if (exp_term > static_cast<T2>(1))
@@ -273,7 +274,7 @@ namespace hsd
                 /// @param exp_term The (possibly negative) exponent.
                 /// @return `base^exp_term`; negative exponents are handled via `1 / base^(-exp_term)`.
                 template < NumericType T1, IntegralType T2 >
-                static constexpr auto pow_int_sgn_check(const T1& base, const T2& exp_term)
+                constexpr auto pow_int_sgn_check(const T1& base, const T2& exp_term)
                 {
                     if (exp_term < 0)
                     {
@@ -293,7 +294,7 @@ namespace hsd
                 /// @return `base^exp_term`; fast paths for exponents 0-3, and saturates to 0/infinity
                 /// when `exp_term` equals `limits<T2>::min`/`limits<T2>::max`.
                 template < NumericType T1, IntegralType T2 >
-                static constexpr auto pow_int_compute(const T1& base, const T2& exp_term)
+                constexpr auto pow_int_compute(const T1& base, const T2& exp_term)
                 {
                     if (exp_term == 3)
                     {
@@ -332,7 +333,7 @@ namespace hsd
                 /// @param exp_term The exponent.
                 /// @return `base^exp_term`.
                 template < NumericType T1, IntegralType T2 >
-                static constexpr auto pow_int_type_check(const T1& base, const T2& exp_term)
+                constexpr auto pow_int_type_check(const T1& base, const T2& exp_term)
                 {
                     return pow_int_compute(base, exp_term);
                 }
@@ -345,7 +346,7 @@ namespace hsd
                 /// @param exp_term The exponent.
                 /// @return `base^exp_term`, exact when `exp_term` has no fractional part.
                 template < NumericType T1, FloatingPointType T2 >
-                static constexpr auto pow_int_type_check(const T1& base, const T2& exp_term)
+                constexpr auto pow_int_type_check(const T1& base, const T2& exp_term)
                 {
                     if (limits<T2>::epsilon > mod(exp_term, 1))
                     {
@@ -365,7 +366,7 @@ namespace hsd
                 /// @param exp The exponent.
                 /// @return `base^exp` via `pow_int_type_check`.
                 template <NumericType T1, IntegralType T2>
-                static constexpr auto pow_integral(const T1& base, const T2& exp)
+                constexpr auto pow_integral(const T1& base, const T2& exp)
                 {
                     return pow_int_type_check(base, exp);                
                 }
@@ -377,7 +378,7 @@ namespace hsd
                 /// @param value The (small-magnitude) exponent argument.
                 /// @return The partial continued-fraction denominator at `Depth`.
                 template < usize Depth, usize MaxDepth, NumericType T >
-                static constexpr auto exp_cf_rec(const T& value)
+                constexpr auto exp_cf_rec(const T& value)
                 {
                     if constexpr (Depth < MaxDepth)
                     {
@@ -402,7 +403,7 @@ namespace hsd
                 /// @param value The (small-magnitude) exponent argument.
                 /// @return An approximation of e^value.
                 template <NumericType T>
-                static constexpr auto exp_cf(const T value)
+                constexpr auto exp_cf(const T value)
                 {
                     return static_cast<T>(1) / exp_cf_rec<1, 25>(value);
                 }
@@ -413,7 +414,7 @@ namespace hsd
                 /// @param value The exponent argument.
                 /// @return An approximation of e^value.
                 template <NumericType T>
-                static constexpr auto exp_split(const T value)
+                constexpr auto exp_split(const T value)
                 {
                     return pow_integral(
                         constants::euler, find_whole(value)
@@ -424,7 +425,7 @@ namespace hsd
                 /// @param value The input value.
                 /// @return `value` scaled by a power of 10 so that it lies within [1, 10].
                 template <NumericType T>
-                static constexpr T mantissa(const T& value)
+                constexpr T mantissa(const T& value)
                 {
                     if (value < static_cast<T>(1))
                     {
@@ -445,7 +446,7 @@ namespace hsd
                 /// @param exponent The accumulated exponent so far (start at 0).
                 /// @return The power of 10 such that `value / 10^exponent` lies within [1, 10].
                 template <NumericType T>
-                static constexpr i64 find_exponent(const T value, const i64& exponent)
+                constexpr i64 find_exponent(const T value, const i64& exponent)
                 {
                     if (value < static_cast<T>(1))
                     {
@@ -465,7 +466,7 @@ namespace hsd
                 /// @param value The argument, offset from π/2 (small magnitude).
                 /// @return An approximation of `tan(value + π/2)`.
                 template <NumericType T>
-                static constexpr auto tan_series_exp_long(const T& value)
+                constexpr auto tan_series_exp_long(const T& value)
                 {   
                     return (
                         -1 / value + (value / 3 + (pow_integral(value, 3) / 45 + 
@@ -480,7 +481,7 @@ namespace hsd
                 /// @return `-infinity` above π/2, `+infinity` at or below it, within epsilon of π/2;
                 /// otherwise the series approximation from `tan_series_exp_long`.
                 template <NumericType T>
-                static constexpr auto tan_series_exp(const T& value)
+                constexpr auto tan_series_exp(const T& value)
                 {
                     using constants::pi;
                     if (limits<T>::epsilon > math::abs(value - static_cast<T>(pi / 2)))
@@ -501,7 +502,7 @@ namespace hsd
                 /// @param value The squared argument.
                 /// @return The partial continued-fraction denominator at `Depth`.
                 template < usize Depth, usize MaxDepth, NumericType T >
-                static constexpr auto tan_cf_rec(const T& value)
+                constexpr auto tan_cf_rec(const T& value)
                 {
                     if constexpr (Depth < MaxDepth)
                     {
@@ -519,7 +520,7 @@ namespace hsd
                 /// @param value The range-reduced argument, in [0, π].
                 /// @return An approximation of `tan(value)`.
                 template <NumericType T>
-                static constexpr auto tan_cf_main(const T& value)
+                constexpr auto tan_cf_main(const T& value)
                 {
                     if (value > static_cast<T>(1.55) && value < static_cast<T>(1.60))
                     {
@@ -545,7 +546,7 @@ namespace hsd
                 /// @param value The argument, in radians.
                 /// @return An approximation of `tan(value)`, or NaN if range reduction fails.
                 template <NumericType T>
-                static constexpr auto tan_begin(T value)
+                constexpr auto tan_begin(T value)
                 {
                     using constants::pi;
 
@@ -584,7 +585,7 @@ namespace hsd
                 /// @param value The value to test.
                 /// @return `true` if `value` is +infinity, -infinity, or NaN.
                 template <FloatingPointType T>
-                static constexpr bool invalid_case(const T& value)
+                constexpr bool invalid_case(const T& value)
                 {
                     return (
                         value == limits<T>::infinity || 
@@ -597,7 +598,7 @@ namespace hsd
                 /// @param value `tan(x / 2)` for the desired angle `x`.
                 /// @return `sin(x)`.
                 template <NumericType T>
-                static constexpr auto sin_compute(const T& value)
+                constexpr auto sin_compute(const T& value)
                 {
                     return static_cast<T>(2) * value / (static_cast<T>(1) + value * value);
                 }
@@ -606,7 +607,7 @@ namespace hsd
                 /// @param value `tan(x / 2)` for the desired angle `x`.
                 /// @return `cos(x)`.
                 template <NumericType T>
-                static constexpr auto cos_compute(const T& value)
+                constexpr auto cos_compute(const T& value)
                 {
                     return (static_cast<T>(1) - value * value) / (static_cast<T>(1) + value * value);
                 }
@@ -618,7 +619,7 @@ namespace hsd
                 /// @param value The squared argument to the logarithm series.
                 /// @return The partial continued-fraction denominator at `Depth`.
                 template < usize Depth, usize MaxDepth, NumericType T >
-                static constexpr auto log_cf_main(const T& value)
+                constexpr auto log_cf_main(const T& value)
                 {
                     if constexpr (Depth < MaxDepth)
                     {
@@ -636,7 +637,7 @@ namespace hsd
                 /// @param value The transformed argument, see `log_main`.
                 /// @return An approximation of `ln((1+value)/(1-value))`.
                 template <NumericType T>
-                static constexpr auto log_cf_begin(const T& value)
+                constexpr auto log_cf_begin(const T& value)
                 { 
                     return static_cast<T>(2) * value / log_cf_main<1, 25>(value * value);
                 }
@@ -646,7 +647,7 @@ namespace hsd
                 /// @param value The argument, expected close to 1.
                 /// @return An approximation of `ln(value)`.
                 template <NumericType T>
-                static constexpr auto log_main(const T& value)
+                constexpr auto log_main(const T& value)
                 { 
                     return log_cf_begin((value - static_cast<T>(1)) / (value + static_cast<T>(1)));
                 }
@@ -654,7 +655,7 @@ namespace hsd
                 /// @brief Looks up `ln(value)` for small positive integers via `constants::ln_table`.
                 /// @param value An integer in [2, 10]; any other value yields 0.
                 /// @return `ln(value)` for `value` in [2, 10], otherwise 0.
-                static constexpr f128 log_mantissa_integer(const i32& value)
+                constexpr f128 log_mantissa_integer(const i32& value)
                 {
                     if (value > 1 && value < 11)
                     {
@@ -671,7 +672,7 @@ namespace hsd
                 /// @param value The mantissa value, in [1, 10].
                 /// @return An approximation of `ln(value)`.
                 template <NumericType T>
-                static constexpr auto log_mantissa(const T& value)
+                constexpr auto log_mantissa(const T& value)
                 {   
                     return log_main(value / static_cast<T>(static_cast<i32>(value))) + 
                         static_cast<T>(log_mantissa_integer(static_cast<i32>(value)));
@@ -683,7 +684,7 @@ namespace hsd
                 /// @param value The input value.
                 /// @return An approximation of `ln(value)`.
                 template <NumericType T>
-                static constexpr auto log_breakup(const T& value)
+                constexpr auto log_breakup(const T& value)
                 {   
                     return log_mantissa(mantissa(value)) + 
                         static_cast<T>(constants::ln_table[8]) * 
@@ -695,7 +696,7 @@ namespace hsd
                 /// @param exp_term The exponent.
                 /// @return An approximation of `base^exp_term`.
                 template <NumericType T>
-                static constexpr auto pow_dbl(const T& base, const T& exp_term)
+                constexpr auto pow_dbl(const T& base, const T& exp_term)
                 {
                     return constexpr_math::exp(exp_term * constexpr_math::log(base));
                 }
@@ -707,7 +708,7 @@ namespace hsd
                 /// @param exp_term The exponent.
                 /// @return `base^exp_term`, or NaN if `base` is negative.
                 template <NumericType T1, FloatingPointType T2>
-                static constexpr auto pow_type_check(const T1& base, const T2& exp_term)
+                constexpr auto pow_type_check(const T1& base, const T2& exp_term)
                 {
                     using ReturnType = hsd::common_type_t<T1, T2>;
 
@@ -747,7 +748,7 @@ namespace hsd
                 /// @param exp_term The exponent.
                 /// @return `base^exp_term`.
                 template <NumericType T1, IntegralType T2>
-                static constexpr auto pow_type_check(const T1& base, const T2& exp_term)
+                constexpr auto pow_type_check(const T1& base, const T2& exp_term)
                     -> hsd::common_type_t<T1, T2>
                 {
                     return pow_integral(base, exp_term);
@@ -760,7 +761,7 @@ namespace hsd
                 /// @param value_pow `value` raised to the power matching `Order`.
                 /// @return The contribution of term `Order` to the series.
                 template <usize Order, NumericType T>
-                static constexpr auto atan_series_order_calc(const T& value, const T& value_pow)
+                constexpr auto atan_series_order_calc(const T& value, const T& value_pow)
                 {
                     return ( 
                         static_cast<T>(1) / (static_cast<T>((Order - 1) * 4 - 1) * value_pow ) - 
@@ -776,7 +777,7 @@ namespace hsd
                 /// @param value_pow The running power of `value` used by the current term.
                 /// @return The partial sum of the series from `Order` to `MaxOrder`.
                 template <usize Order, usize MaxOrder, NumericType T>
-                static constexpr auto atan_series_order(const T& value, const T& value_pow)
+                constexpr auto atan_series_order(const T& value, const T& value_pow)
                 {
                     if constexpr (Order == 1)
                     {
@@ -807,7 +808,7 @@ namespace hsd
                 /// @param value The (large-magnitude) argument.
                 /// @return An approximation of `atan(value)`.
                 template <NumericType T>
-                static constexpr auto atan_series_main(const T& value)
+                constexpr auto atan_series_main(const T& value)
                 {
                     if (value < static_cast<T>(3))          return atan_series_order<1, 10>(value, value);
                     else if (value < static_cast<T>(4))     return atan_series_order<1, 9>(value, value);
@@ -827,7 +828,7 @@ namespace hsd
                 /// @param value The squared argument.
                 /// @return The partial continued-fraction denominator at `Depth`.
                 template <usize Depth, usize MaxDepth, NumericType T>
-                static constexpr auto atan_cf_recur(const T& value)
+                constexpr auto atan_cf_recur(const T& value)
                 {
                     if constexpr (Depth < MaxDepth)
                     {
@@ -845,7 +846,7 @@ namespace hsd
                 /// @param value The (small-magnitude) argument.
                 /// @return An approximation of `atan(value)`.
                 template <NumericType T>
-                static constexpr auto atan_cf_main(const T& value)
+                constexpr auto atan_cf_main(const T& value)
                 {
                     if (value < static_cast<T>(0.5))         return value / atan_cf_recur<1, 15>(value * value); 
                     else if (value < static_cast<T>(1))      return value / atan_cf_recur<1, 25>(value * value); 
@@ -859,7 +860,7 @@ namespace hsd
                 /// @param value The (non-negative) argument.
                 /// @return An approximation of `atan(value)`.
                 template <NumericType T>
-                static constexpr auto atan_begin(const T& value)
+                constexpr auto atan_begin(const T& value)
                 {
                     if (value > static_cast<T>(2.5))
                     {
@@ -876,7 +877,7 @@ namespace hsd
                 /// @return `value` if NaN; 0 if `value` is within epsilon of 0; the negation of
                 /// `atan_begin(-value)` for negative arguments; otherwise `atan_begin(value)`.
                 template <FloatingPointType T>
-                static constexpr auto atan_check(const T& value)
+                constexpr auto atan_check(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -901,7 +902,7 @@ namespace hsd
                 /// @return NaN if `value > 1`; π/2 if `value` is within epsilon of 1; 0 if within
                 /// epsilon of 0; otherwise an approximation of `asin(value)`.
                 template <FloatingPointType T>
-                static constexpr auto asin_compute(const T& value)
+                constexpr auto asin_compute(const T& value)
                 {
                     if (value > static_cast<T>(1))
                     {
@@ -926,7 +927,7 @@ namespace hsd
                 /// @return `value` if NaN; the negation of `asin_compute(-value)` for negative
                 /// arguments; otherwise `asin_compute(value)`.
                 template <FloatingPointType T>
-                static constexpr auto asin_check(const T& value)
+                constexpr auto asin_check(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -947,7 +948,7 @@ namespace hsd
                 /// @return NaN if `|value| > 1`; 0 if `value` is within epsilon of 1; π/2 if
                 /// within epsilon of 0; otherwise an approximation of `acos(value)`.
                 template <FloatingPointType T>
-                static constexpr auto acos_compute(const T& value)
+                constexpr auto acos_compute(const T& value)
                 {
                     if (abs(value) > static_cast<T>(1))
                     {
@@ -972,7 +973,7 @@ namespace hsd
                 /// @return `value` if NaN; `acos_compute(value)` for positive arguments; otherwise
                 /// `π - acos_compute(-value)`, because acos(-x) = π - acos(x).
                 template <FloatingPointType T>
-                static constexpr auto acos_check(const T& value)
+                constexpr auto acos_check(const T& value)
                 {
                     using math::constants::pi;
 
@@ -998,7 +999,7 @@ namespace hsd
                 /// @return The angle, in radians, of the point `(x, y)` relative to the positive
                 /// x-axis, in the range (-π, π]; NaN if either argument is NaN.
                 template <FloatingPointType T>
-                static constexpr auto atan2_compute(const T& y, const T& x)
+                constexpr auto atan2_compute(const T& y, const T& x)
                 {
                     using math::constants::pi;
 
@@ -1056,7 +1057,7 @@ namespace hsd
                 /// @param x The x-coordinate.
                 /// @return `atan2(y, x)` computed in the common type of `T1` and `T2`.
                 template <FloatingPointType T1, FloatingPointType T2>
-                static constexpr auto atan2_type_check(const T1& y, const T2& x)
+                constexpr auto atan2_type_check(const T1& y, const T2& x)
                 {
                     using RetType = hsd::common_type_t<T1, T2>;
 
@@ -1070,7 +1071,7 @@ namespace hsd
                 /// @param value The argument.
                 /// @return `value` if NaN; 0 if within epsilon of 0; otherwise `sinh(value)`.
                 template <FloatingPointType T>
-                static constexpr auto sinh_check(const T& value)
+                constexpr auto sinh_check(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -1090,7 +1091,7 @@ namespace hsd
                 /// @param value The argument.
                 /// @return `value` if NaN; 1 if within epsilon of 0; otherwise `cosh(value)`.
                 template <FloatingPointType T>
-                static constexpr auto cosh_check(const T& value)
+                constexpr auto cosh_check(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -1112,7 +1113,7 @@ namespace hsd
                 /// @param value The squared argument.
                 /// @return The partial continued-fraction denominator at `Depth`.
                 template <usize Depth, FloatingPointType T>
-                static constexpr auto tanh_cf(const T value)
+                constexpr auto tanh_cf(const T value)
                 {
                     if constexpr (Depth < 25)
                     {
@@ -1128,7 +1129,7 @@ namespace hsd
                 /// @param value The argument.
                 /// @return An approximation of `tanh(value)`.
                 template <FloatingPointType T>
-                static constexpr auto tanh_begin(const T& value)
+                constexpr auto tanh_begin(const T& value)
                 {
                     return value / tanh_cf<1>(value * value);
                 }
@@ -1138,7 +1139,7 @@ namespace hsd
                 /// @return `value` if NaN; 0 if within epsilon of 0; the negation of
                 /// `tanh_begin(-value)` for negative arguments; otherwise `tanh_begin(value)`.
                 template <FloatingPointType T>
-                static constexpr auto tanh_check(const T& value)
+                constexpr auto tanh_check(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -1170,7 +1171,7 @@ namespace hsd
                 /// @param value The argument.
                 /// @return `value` if NaN; 0 if within epsilon of 0; otherwise `asinh(value)`.
                 template <FloatingPointType T>
-                static constexpr auto asinh_compute(const T& value)
+                constexpr auto asinh_compute(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -1195,7 +1196,7 @@ namespace hsd
                 /// @param value The argument, expected `>= 1`.
                 /// @return `value` if NaN; 0 if within epsilon of 1; otherwise `acosh(value)`.
                 template <FloatingPointType T>
-                static constexpr auto acosh_compute(const T& value)
+                constexpr auto acosh_compute(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -1216,7 +1217,7 @@ namespace hsd
                 /// @param value The argument, in (-1, 1).
                 /// @return `atanh(value)`.
                 template <FloatingPointType T>
-                static constexpr auto atanh_compute(const T& value)
+                constexpr auto atanh_compute(const T& value)
                 {
                     return log(
                         (static_cast<T>(1) + value) / 
@@ -1230,7 +1231,7 @@ namespace hsd
                 /// @return `value` if NaN; NaN if `|value| > 1`; a signed infinity if `|value|`
                 /// is within epsilon of 1; 0 if within epsilon of 0; otherwise `atanh(value)`.
                 template <FloatingPointType T>
-                static constexpr auto atanh_check(const T& value)
+                constexpr auto atanh_check(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -1259,7 +1260,7 @@ namespace hsd
                 /// @param value The shifted argument (`x - 1`), see `lgamma_begin`.
                 /// @return The Lanczos series sum used by `lgamma_term_2`.
                 template <FloatingPointType T>
-                static constexpr auto lgamma_coeff_term(const T& value)
+                constexpr auto lgamma_coeff_term(const T& value)
                 {
                     return (     
                         0.99999999999999709182l                    + 
@@ -1284,7 +1285,7 @@ namespace hsd
                 /// @param value The shifted argument (`x - 1`), see `lgamma_begin`.
                 /// @return `ln(sqrt(π)) + ln(lgamma_coeff_term(value))`.
                 template <FloatingPointType T>
-                static constexpr auto lgamma_term_2(const T& value)
+                constexpr auto lgamma_term_2(const T& value)
                 {
                     return (
                         static_cast<T>(constants::log_sqrt_pi) + 
@@ -1296,7 +1297,7 @@ namespace hsd
                 /// @param value The shifted argument (`x - 1`), see `lgamma_begin`.
                 /// @return `(value + 0.5) * ln(value + g) - (value + g)` for the Lanczos constant `g`.
                 template <NumericType T>
-                static constexpr auto lgamma_term_1(const T& value)
+                constexpr auto lgamma_term_1(const T& value)
                 {   
                     constexpr f128 _key_gamma = 5.2421875l;
 
@@ -1311,7 +1312,7 @@ namespace hsd
                 /// @param value The shifted argument (`x - 1`), where `x` is the original lgamma input.
                 /// @return An approximation of `ln(Γ(value + 1))`.
                 template <FloatingPointType T>
-                static constexpr auto lgamma_begin(const T& value)
+                constexpr auto lgamma_begin(const T& value)
                 {   
                     return lgamma_term_1(value) + lgamma_term_2(value);
                 }
@@ -1324,7 +1325,7 @@ namespace hsd
                 /// at the non-positive integers; the reflection result for other negative values;
                 /// otherwise `lgamma_begin(value - 1)`.
                 template <FloatingPointType T>
-                static constexpr auto lgamma_check(const T& value)
+                constexpr auto lgamma_check(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -1368,7 +1369,7 @@ namespace hsd
                 /// integer poles; `(value - 1)!` for integers up to 200; otherwise
                 /// `exp(lgamma(value))` for positive values and the reflection for negative ones.
                 template <FloatingPointType T>
-                static constexpr auto tgamma_check(const T& value)
+                constexpr auto tgamma_check(const T& value)
                 {
                     if (is_nan(value) == true)
                     {
@@ -1414,7 +1415,7 @@ namespace hsd
                 /// @param x The input value.
                 /// @return `x` unchanged if `|x|` is at or beyond the exact-integer threshold
                 /// (2^23), otherwise `x` truncated towards zero.
-                static constexpr f32 trunc_check(f32 x)
+                constexpr f32 trunc_check(f32 x)
                 {
                     constexpr f32 _threshold = 8388608.f;
 
@@ -1432,7 +1433,7 @@ namespace hsd
                 /// @param x The input value.
                 /// @return `x` unchanged if `|x|` is at or beyond the exact-integer threshold
                 /// (2^52), otherwise `x` truncated towards zero.
-                static constexpr f64 trunc_check(f64 x)
+                constexpr f64 trunc_check(f64 x)
                 {
                     constexpr f64 _threshold = 4503599627370496.;
 
@@ -1450,7 +1451,7 @@ namespace hsd
                 /// @param x The input value.
                 /// @return `x` unchanged if `|x|` is at or beyond the exact-integer threshold
                 /// (2^63), otherwise `x` truncated towards zero.
-                static constexpr f128 trunc_check(f128 x)
+                constexpr f128 trunc_check(f128 x)
                 {
                     constexpr f128 _threshold = 9223372036854775808.l;
 
@@ -1466,7 +1467,7 @@ namespace hsd
             } // namespace ctmath_detail
 
             template <NumericType T>
-            static constexpr auto factorial(usize size)
+            constexpr auto factorial(usize size)
             {
                 T _result = 1;
 
@@ -1481,7 +1482,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `value` unchanged for NaN/±infinity, otherwise `value` truncated towards zero.
             template <FloatingPointType T>
-            static constexpr auto trunc(const T& value)
+            constexpr auto trunc(const T& value)
             {
                 if (ctmath_detail::invalid_case(value))
                 {
@@ -1500,7 +1501,7 @@ namespace hsd
             /// @return NaN for ±infinity, `value` for NaN, otherwise `value - trunc(value/factor) * factor`.
             /// This matches `std::fmod`, which the run-time `math::mod` uses.
             template <FloatingPointType T>
-            static constexpr auto mod(const T& value, const T& factor)
+            constexpr auto mod(const T& value, const T& factor)
             {
                 if (is_nan(value) == true)
                 {
@@ -1519,7 +1520,7 @@ namespace hsd
             }
 
             template <FloatingPointType T>
-            static constexpr auto floor(const T& value)
+            constexpr auto floor(const T& value)
             {
                 if (ctmath_detail::invalid_case(value))
                 {
@@ -1538,7 +1539,7 @@ namespace hsd
             /// @param value The input value.
             /// @return The smallest integral value not less than `value`; NaN/Inf are passed through.
             template <FloatingPointType T>
-            static constexpr auto ceil(const T& value)
+            constexpr auto ceil(const T& value)
             {
                 if (ctmath_detail::invalid_case(value))
                 {
@@ -1557,7 +1558,7 @@ namespace hsd
             /// @param value The input value.
             /// @return The nearest integral value to `value`; NaN/Inf are passed through.
             template <FloatingPointType T>
-            static constexpr auto round(const T& value)
+            constexpr auto round(const T& value)
             {
                 if (ctmath_detail::invalid_case(value))
                 {
@@ -1580,7 +1581,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `value` if NaN; 0 if within epsilon of 0; otherwise `tan(value)`.
             template <NumericType T>
-            static constexpr auto tan(T value)
+            constexpr auto tan(T value)
             {
                 if (is_nan(value) == true)
                 {
@@ -1603,7 +1604,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `sin(value)`.
             template <NumericType T>
-            static constexpr auto sin(T value)
+            constexpr auto sin(T value)
             {
                 using constants::pi;
 
@@ -1644,7 +1645,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `cos(value)`.
             template <NumericType T>
-            static constexpr auto cos(T value)
+            constexpr auto cos(T value)
             {
                 using constants::pi;
 
@@ -1679,7 +1680,7 @@ namespace hsd
             }
 
             template <NumericType T>
-            static constexpr auto log(T value)
+            constexpr auto log(T value)
             {
                 if (is_nan(value) == true || value < static_cast<T>(0))
                 {
@@ -1715,7 +1716,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `log(value) / ln(2)`; NaN for negative inputs, -infinity for zero.
             template <NumericType T>
-            static constexpr auto log2(T value)
+            constexpr auto log2(T value)
             {
                 if (is_nan(value) == true || value < static_cast<T>(0))
                 {
@@ -1744,7 +1745,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `log(value) / ln(10)`; NaN for negative inputs, -infinity for zero.
             template <NumericType T>
-            static constexpr auto log10(T value)
+            constexpr auto log10(T value)
             {
                 if (is_nan(value) == true || value < static_cast<T>(0))
                 {
@@ -1769,7 +1770,7 @@ namespace hsd
             }
 
             template <NumericType T>
-            static constexpr auto exp(T value)
+            constexpr auto exp(T value)
             {
                 if (is_nan(value) == true || value == limits<T>::infinity)
                 {
@@ -1801,7 +1802,7 @@ namespace hsd
             /// @return `base^exp_term`; integral exponents use exponentiation by squaring, real
             /// exponents use `exp(exp_term * log(base))` and return NaN for negative `base`.
             template <NumericType T1, NumericType T2>
-            static constexpr auto pow(T1 base, T2 exp_term)
+            constexpr auto pow(T1 base, T2 exp_term)
             {
                 return ctmath_detail::pow_type_check(base, exp_term);
             }
@@ -1813,7 +1814,7 @@ namespace hsd
             /// @param value The input value.
             /// @return The non-negative square root of `value`, or NaN if `value` is negative.
             template <FloatingPointType T>
-            static constexpr auto sqrt(const T& value)
+            constexpr auto sqrt(const T& value)
             {
                 if (is_nan(value) == true || value < static_cast<T>(0))
                 {
@@ -1854,7 +1855,7 @@ namespace hsd
             /// @param value The input value.
             /// @return The arctangent of `value`, in the range [-π/2, π/2].
             template <NumericType T>
-            static constexpr auto atan(T value)
+            constexpr auto atan(T value)
             {
                 return ctmath_detail::atan_check(value);
             }
@@ -1864,7 +1865,7 @@ namespace hsd
             /// @param value The input value, expected in [-1, 1].
             /// @return The arcsine of `value`, in the range [-π/2, π/2]; NaN if `|value| > 1`.
             template <NumericType T>
-            static constexpr auto asin(T value)
+            constexpr auto asin(T value)
             {
                 return ctmath_detail::asin_check(value);
             }
@@ -1874,7 +1875,7 @@ namespace hsd
             /// @param value The input value, expected in [-1, 1].
             /// @return The arccosine of `value`, in the range [0, π]; NaN if `|value| > 1`.
             template <NumericType T>
-            static constexpr auto acos(T value)
+            constexpr auto acos(T value)
             {
                 return ctmath_detail::acos_check(value);
             }
@@ -1886,7 +1887,7 @@ namespace hsd
             /// @param x The x-coordinate.
             /// @return The angle of the point `(x, y)` relative to the positive x-axis, in (-π, π].
             template <NumericType T1, NumericType T2>
-            static constexpr auto atan2(const T1& y, const T2& x)
+            constexpr auto atan2(const T1& y, const T2& x)
             {
                 return ctmath_detail::atan2_type_check(y, x);
             }
@@ -1896,7 +1897,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `sinh(value)`.
             template <NumericType T>
-            static constexpr auto sinh(const T& value)
+            constexpr auto sinh(const T& value)
             {
                 return ctmath_detail::sinh_check(value);
             }
@@ -1906,7 +1907,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `cosh(value)`.
             template <NumericType T>
-            static constexpr auto cosh(const T& value)
+            constexpr auto cosh(const T& value)
             {
                 return ctmath_detail::cosh_check(value);
             }
@@ -1916,7 +1917,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `tanh(value)`.
             template <NumericType T>
-            static constexpr auto tanh(const T& value)
+            constexpr auto tanh(const T& value)
             {
                 return ctmath_detail::tanh_check(value);
             }
@@ -1926,7 +1927,7 @@ namespace hsd
             /// @param value The input value.
             /// @return `asinh(value)`.
             template <NumericType T>
-            static constexpr auto asinh(const T& value)
+            constexpr auto asinh(const T& value)
             {
                 return ctmath_detail::asinh_compute(value);
             }
@@ -1936,7 +1937,7 @@ namespace hsd
             /// @param value The input value, expected `>= 1`.
             /// @return `acosh(value)`.
             template <NumericType T>
-            static constexpr auto acosh(const T& value)
+            constexpr auto acosh(const T& value)
             {
                 return ctmath_detail::acosh_compute(value);
             }
@@ -1946,13 +1947,13 @@ namespace hsd
             /// @param value The input value, expected in (-1, 1).
             /// @return `atanh(value)`; NaN if `|value| > 1`, a signed infinity if `|value| == 1`.
             template <NumericType T>
-            static constexpr auto atanh(const T& value)
+            constexpr auto atanh(const T& value)
             {
                 return ctmath_detail::atanh_check(value);
             }
 
             template <NumericType T>
-            static constexpr auto lgamma(const T& value)
+            constexpr auto lgamma(const T& value)
             {
                 return ctmath_detail::lgamma_check(value);
             }
@@ -1963,7 +1964,7 @@ namespace hsd
             /// @return `Γ(value)`; uses the factorial fast path for positive integers, the
             /// reflection/recurrence relation for negative values, and NaN at negative-integer poles.
             template <NumericType T>
-            static constexpr auto tgamma(const T& value)
+            constexpr auto tgamma(const T& value)
             {
                 return ctmath_detail::tgamma_check(value);
             }
@@ -1975,7 +1976,7 @@ namespace hsd
             /// @param b The second shape parameter.
             /// @return `lgamma(a) + lgamma(b) - lgamma(a + b)`.
             template <NumericType T1, NumericType T2>
-            static constexpr auto lbeta(const T1& a, const T2& b)
+            constexpr auto lbeta(const T1& a, const T2& b)
             {
                 using RetType = hsd::common_type_t<T1, T2>;
                 return static_cast<RetType>(
@@ -1990,7 +1991,7 @@ namespace hsd
             /// @param b The second shape parameter.
             /// @return `exp(lbeta(a, b))`.
             template <NumericType T1, NumericType T2>
-            static constexpr auto beta(const T1& a, const T2& b)
+            constexpr auto beta(const T1& a, const T2& b)
             {
                 return exp(lbeta(a, b));
             }
@@ -2063,7 +2064,7 @@ namespace hsd
         /// @return The constexpr implementation's result during constant evaluation,
         /// otherwise `std::fmod(value, factor)`.
         template <FloatingPointType T>
-        static constexpr auto mod(const T& value, const T& factor)
+        constexpr auto mod(const T& value, const T& factor)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2081,7 +2082,7 @@ namespace hsd
         /// @return The constexpr implementation's result during constant evaluation,
         /// otherwise `std::trunc(value)`.
         template <FloatingPointType T>
-        static constexpr auto trunc(const T& value)
+        constexpr auto trunc(const T& value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2099,7 +2100,7 @@ namespace hsd
         /// @return The constexpr implementation's result during constant evaluation,
         /// otherwise `std::floor(value)`.
         template <FloatingPointType T>
-        static constexpr auto floor(const T& value)
+        constexpr auto floor(const T& value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2117,7 +2118,7 @@ namespace hsd
         /// @return The constexpr implementation's result during constant evaluation,
         /// otherwise `std::ceil(value)`.
         template <FloatingPointType T>
-        static constexpr auto ceil(const T& value)
+        constexpr auto ceil(const T& value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2133,7 +2134,7 @@ namespace hsd
         /// @param value Floating-point input.
         /// @return Rounded value.
         template <FloatingPointType T>
-        static constexpr auto round(const T& value)
+        constexpr auto round(const T& value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2149,7 +2150,7 @@ namespace hsd
         /// @param value Numeric angle in radians.
         /// @return Tangent of `value`.
         template <NumericType T>
-        static constexpr auto tan(T value)
+        constexpr auto tan(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2165,7 +2166,7 @@ namespace hsd
         /// @param value Numeric angle in radians.
         /// @return Sine of `value`.
         template <NumericType T>
-        static constexpr auto sin(T value)
+        constexpr auto sin(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2181,7 +2182,7 @@ namespace hsd
         /// @param value Numeric angle in radians.
         /// @return Cosine of `value`.
         template <NumericType T>
-        static constexpr auto cos(T value)
+        constexpr auto cos(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2194,7 +2195,7 @@ namespace hsd
         }
 
         template <NumericType T>
-        static constexpr auto atan(T value)
+        constexpr auto atan(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2210,7 +2211,7 @@ namespace hsd
         /// @param value Numeric input expected in `[-1, 1]`.
         /// @return Inverse sine of `value`.
         template <NumericType T>
-        static constexpr auto asin(T value)
+        constexpr auto asin(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2226,7 +2227,7 @@ namespace hsd
         /// @param value Numeric input expected in `[-1, 1]`.
         /// @return Inverse cosine of `value`.
         template <NumericType T>
-        static constexpr auto acos(T value)
+        constexpr auto acos(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2243,7 +2244,7 @@ namespace hsd
         /// @param x X coordinate.
         /// @return Angle of `(x, y)` in radians.
         template <NumericType T1, NumericType T2>
-        static constexpr auto atan2(const T1 y, const T2 x)
+        constexpr auto atan2(const T1 y, const T2 x)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2259,7 +2260,7 @@ namespace hsd
         /// @param value Numeric input.
         /// @return Natural logarithm of `value`.
         template <NumericType T>
-        static constexpr auto log(T value)
+        constexpr auto log(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2275,7 +2276,7 @@ namespace hsd
         /// @param value Numeric input.
         /// @return Base-2 logarithm of `value`.
         template <NumericType T>
-        static constexpr auto log2(T value)
+        constexpr auto log2(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2291,7 +2292,7 @@ namespace hsd
         /// @param value Numeric input.
         /// @return Base-10 logarithm of `value`.
         template <NumericType T>
-        static constexpr auto log10(T value)
+        constexpr auto log10(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2304,7 +2305,7 @@ namespace hsd
         }
 
         template <NumericType T>
-        static constexpr auto sqrt(T value)
+        constexpr auto sqrt(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2320,7 +2321,7 @@ namespace hsd
         /// @param value Numeric exponent.
         /// @return $e^{value}$.
         template <NumericType T>
-        static constexpr auto exp(T value)
+        constexpr auto exp(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2337,7 +2338,7 @@ namespace hsd
         /// @param exp_term Exponent value.
         /// @return `base` raised to `exp_term`.
         template <NumericType T1, NumericType T2>
-        static constexpr auto pow(T1 base, T2 exp_term)
+        constexpr auto pow(T1 base, T2 exp_term)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2357,7 +2358,7 @@ namespace hsd
         /// @param value Numeric input.
         /// @return Hyperbolic sine of `value`.
         template <NumericType T>
-        static constexpr auto sinh(T value)
+        constexpr auto sinh(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2373,7 +2374,7 @@ namespace hsd
         /// @param value Numeric input.
         /// @return Hyperbolic cosine of `value`.
         template <NumericType T>
-        static constexpr auto cosh(T value)
+        constexpr auto cosh(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2389,7 +2390,7 @@ namespace hsd
         /// @param value Numeric input.
         /// @return Hyperbolic tangent of `value`.
         template <NumericType T>
-        static constexpr auto tanh(T value)
+        constexpr auto tanh(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2405,7 +2406,7 @@ namespace hsd
         /// @param value Numeric input.
         /// @return Inverse hyperbolic sine of `value`.
         template <NumericType T>
-        static constexpr auto asinh(T value)
+        constexpr auto asinh(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2421,7 +2422,7 @@ namespace hsd
         /// @param value Numeric input expected to be at least one.
         /// @return Inverse hyperbolic cosine of `value`.
         template <NumericType T>
-        static constexpr auto acosh(T value)
+        constexpr auto acosh(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2437,7 +2438,7 @@ namespace hsd
         /// @param value Numeric input expected in `(-1, 1)`.
         /// @return Inverse hyperbolic tangent of `value`.
         template <NumericType T>
-        static constexpr auto atanh(T value)
+        constexpr auto atanh(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2453,7 +2454,7 @@ namespace hsd
         /// @param value Numeric input.
         /// @return `lgamma(value)`.
         template <NumericType T>
-        static constexpr auto lgamma(T value)
+        constexpr auto lgamma(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2469,7 +2470,7 @@ namespace hsd
         /// @param value Numeric input.
         /// @return `tgamma(value)`.
         template <NumericType T>
-        static constexpr auto tgamma(T value)
+        constexpr auto tgamma(T value)
         {
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
@@ -2486,8 +2487,9 @@ namespace hsd
         /// @param b Second shape parameter.
         /// @return `lbeta(a, b)`.
         template <NumericType T1, NumericType T2>
-        static constexpr auto lbeta(const T1& a, const T2& b)
+        constexpr auto lbeta(const T1& a, const T2& b)
         {
+#if defined(__cpp_lib_math_special_functions)
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
                 return constexpr_math::lbeta(a, b);  // GCOVR_EXCL_LINE
@@ -2496,6 +2498,10 @@ namespace hsd
             {
                 return std::log(std::beta(a, b));
             }
+#else
+            // Libraries without the C++17 special math functions (libc++) use the formula.
+            return constexpr_math::lbeta(a, b);
+#endif
         }
 
         /// @brief Computes the beta function.
@@ -2503,8 +2509,9 @@ namespace hsd
         /// @param b Second shape parameter.
         /// @return `beta(a, b)`.
         template <NumericType T1, NumericType T2>
-        static constexpr auto beta(const T1& a, const T2& b)
+        constexpr auto beta(const T1& a, const T2& b)
         {
+#if defined(__cpp_lib_math_special_functions)
             if (is_constant_evaluated())  // GCOVR_EXCL_BR_LINE
             {
                 return constexpr_math::beta(a, b);  // GCOVR_EXCL_LINE
@@ -2513,6 +2520,10 @@ namespace hsd
             {
                 return std::beta(a, b);
             }
+#else
+            // Libraries without the C++17 special math functions (libc++) use the formula.
+            return constexpr_math::beta(a, b);
+#endif
         }
     } // namespace math
 } // namespace hsd

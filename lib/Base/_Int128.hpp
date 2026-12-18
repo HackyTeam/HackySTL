@@ -13,6 +13,7 @@
 #include <intrin.h>
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace int128_detail

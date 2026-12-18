@@ -1,7 +1,7 @@
 # Measures line, function and branch coverage of lib/ with gcov and gcovr.
 # The coverage target runs the test suite first, so this workflow fails if a test fails.
-# The HTML report is attached to the workflow run, and the "coverage" badge in
-# README.md shows the result of this workflow.
+# The HTML report is attached to the workflow run. On pushes to main, the workflow
+# publishes the line coverage for the "coverage" badge in README.md to the badges branch.
 name: coverage
 
 on:
@@ -10,9 +10,15 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+
 jobs:
   coverage:
     runs-on: ubuntu-latest
+    # Publishing the badge pushes to the badges branch, so this job can write to the repository.
+    permissions:
+      contents: write
 
     steps:
     - uses: actions/checkout@v4
@@ -46,6 +52,14 @@ jobs:
     - name: Coverage report
       # Prints the line, function and branch totals in this step's log.
       run: cmake --build build --target coverage
+
+    - name: Write coverage badge
+      if: always()
+      run: python3 cmake/WriteBadge.py coverage build/coverage.json build/badges/coverage.json
+
+    - name: Publish coverage badge
+      if: always() && github.event_name == 'push' && hashFiles('build/badges/coverage.json') != ''
+      run: bash cmake/PublishBadge.sh build/badges/coverage.json
 
     - name: Upload coverage report
       if: always()

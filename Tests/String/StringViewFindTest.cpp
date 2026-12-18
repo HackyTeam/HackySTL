@@ -92,14 +92,14 @@ int main()
     {
         // Symbol 0 is the null character, an ordinary character here.
         test_find_against_std<char>(rng, 2000, alphabet, 0);
-        test_find_against_std<unsigned char>(rng, 1000, alphabet, 0);
+        test_find_against_std<char8_t>(rng, 1000, alphabet, 0);
 
         test_find_against_std<char>(rng, 2000, alphabet, 1);
-        test_find_against_std<unsigned char>(rng, 1000, alphabet, 1);
+        test_find_against_std<char8_t>(rng, 1000, alphabet, 1);
 
         // 0x7e..0x82+ crosses the signed/unsigned boundary of `char`.
         test_find_against_std<char>(rng, 2000, alphabet, 0x7e);
-        test_find_against_std<unsigned char>(rng, 1000, alphabet, 0x7e);
+        test_find_against_std<char8_t>(rng, 1000, alphabet, 0x7e);
     }
 
     for (int alphabet : {2, 4})

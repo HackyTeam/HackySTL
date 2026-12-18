@@ -8,6 +8,7 @@
 #include "Lock.hpp"
 #include "Time.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace cv_detail
@@ -22,7 +23,7 @@ namespace hsd
         /// @param abs_time Absolute deadline.
         /// @param now Current time on the same clock as `abs_time`.
         /// @return Whole milliseconds remaining until `abs_time`.
-        static inline u32 timeout_ms(
+        inline u32 timeout_ms(
             const precise_clock& abs_time, const precise_clock& now)
         {
             const timespec _left = (abs_time - now).to_native();
@@ -54,7 +55,7 @@ namespace hsd
 
         /// @brief Initializes a native condition variable in place.
         /// @param cv Handle to initialize.
-        static inline void initialize(native_handle_type& cv)
+        inline void initialize(native_handle_type& cv)
         {
             InitializeConditionVariable(&cv);
         }
@@ -65,7 +66,7 @@ namespace hsd
         /// waiting and reacquired before returning.
         /// @details The mutex is an SRW lock held in exclusive mode, so the
         /// wait takes flags `0`.
-        static inline void wait(
+        inline void wait(
             native_handle_type& cv, mutex& lock)
         {
             SleepConditionVariableSRW(&cv, lock.native_handle(), INFINITE, 0);
@@ -77,7 +78,7 @@ namespace hsd
         /// @param lock Mutex currently held by the caller; released while
         /// waiting and reacquired before returning.
         /// @param abs_time Absolute deadline for the wait.
-        static inline void wait_until(
+        inline void wait_until(
             native_handle_type& cv, mutex& lock, const precise_clock& abs_time)
         {
             SleepConditionVariableSRW(
@@ -88,21 +89,21 @@ namespace hsd
         
         /// @brief Wakes a single thread waiting on the condition variable.
         /// @param cv Condition variable to signal.
-        static inline void notify_one(native_handle_type& cv)
+        inline void notify_one(native_handle_type& cv)
         {
             WakeConditionVariable(&cv);
         }
 
         /// @brief Wakes every thread waiting on the condition variable.
         /// @param cv Condition variable to broadcast to.
-        static inline void notify_all(native_handle_type& cv)
+        inline void notify_all(native_handle_type& cv)
         {
             WakeAllConditionVariable(&cv);
         }
 
         /// @brief No-op: Windows condition variables need no explicit
         /// destruction.
-        static inline void destroy(native_handle_type&)
+        inline void destroy(native_handle_type&)
         {
             // do nothing
         }
@@ -116,7 +117,7 @@ namespace hsd
 
         /// @brief Initializes a native condition variable in place.
         /// @param cv Handle to initialize.
-        static inline void initialize(native_handle_type& cv)
+        inline void initialize(native_handle_type& cv)
         {
             pthread_cond_init(&cv, nullptr);
         }
@@ -125,7 +126,7 @@ namespace hsd
         /// @param cv Condition variable to wait on.
         /// @param lock Mutex currently held by the caller; released while
         /// waiting and reacquired before returning.
-        static inline void wait(
+        inline void wait(
             native_handle_type& cv, mutex& lock)
         {
             pthread_cond_wait(&cv, lock.native_handle());
@@ -137,7 +138,7 @@ namespace hsd
         /// @param lock Mutex currently held by the caller; released while
         /// waiting and reacquired before returning.
         /// @param abs_time Absolute deadline for the wait.
-        static inline void wait_until(
+        inline void wait_until(
             native_handle_type& cv, mutex& lock, const precise_clock& abs_time)
         {
             auto _ts = abs_time.to_native();
@@ -146,21 +147,21 @@ namespace hsd
 
         /// @brief Wakes a single thread waiting on the condition variable.
         /// @param cv Condition variable to signal.
-        static inline void notify_one(native_handle_type& cv)
+        inline void notify_one(native_handle_type& cv)
         {
             pthread_cond_signal(&cv);
         }
 
         /// @brief Wakes every thread waiting on the condition variable.
         /// @param cv Condition variable to broadcast to.
-        static inline void notify_all(native_handle_type& cv)
+        inline void notify_all(native_handle_type& cv)
         {
             pthread_cond_broadcast(&cv);
         }
 
         /// @brief Destroys a native condition variable.
         /// @param cv Handle to destroy.
-        static inline void destroy(native_handle_type& cv)
+        inline void destroy(native_handle_type& cv)
         {
             pthread_cond_destroy(&cv);
         }

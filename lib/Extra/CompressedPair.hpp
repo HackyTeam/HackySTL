@@ -8,6 +8,7 @@
 #include "../Base/Concepts.hpp"
 #include "../Base/Utility.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace detail

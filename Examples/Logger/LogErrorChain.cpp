@@ -1,6 +1,6 @@
 // Title: Error chain with call sites
 // Level: Advanced
-// Shows: stack_trace_error propagated through nested calls, with stack_trace handles per frame.
+// Shows: runtime_error propagated through nested calls, with stack_trace handles per frame.
 
 #include <Containers/String.hpp>
 #include <Containers/Vector.hpp>
@@ -9,7 +9,7 @@
 
 using namespace hsd::format_literals;
 
-using step_result = hsd::option_err<hsd::stack_trace_error>;
+using step_result = hsd::option_err<hsd::runtime_error>;
 
 // Frames visited on the way down, in call order. Each function also holds a
 // stack_trace handle, so the library's own stack mirrors this list.
@@ -22,7 +22,7 @@ static step_result check_range(hsd::i32 value)
 
     if (value < 0 || value > 100)
     {
-        return hsd::stack_trace_error{};
+        return hsd::runtime_error{"The stack was unwound up there"};
     }
 
     return {};
@@ -35,7 +35,7 @@ static step_result check_even(hsd::i32 value)
 
     if (value % 2 != 0)
     {
-        return hsd::stack_trace_error{};
+        return hsd::runtime_error{"The stack was unwound up there"};
     }
 
     return {};
@@ -81,10 +81,10 @@ static void run(hsd::i32 value)
     }
     else
     {
-        // pretty_error() dumps the live stack to stderr, then returns the message.
-        // Stderr is not part of the checked output.
-        hsd::stack_trace_error err = res.unwrap_err();
-        hsd::println(" -> failed{}"_fmt, err.pretty_error());
+        // Dump the live call-site stack to stderr. Stderr is not part of the checked output.
+        hsd::stack_trace::print_stack();
+        hsd::runtime_error err = res.unwrap_err();
+        hsd::println(" -> failed\n{}"_fmt, err.pretty_error());
     }
 }
 

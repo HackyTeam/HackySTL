@@ -11,6 +11,7 @@
 #include "../Containers/StringView.hpp"
 #include "Io.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Typed view over arguments supplied to an argument callback.

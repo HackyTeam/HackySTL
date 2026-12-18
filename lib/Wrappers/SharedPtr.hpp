@@ -9,6 +9,7 @@
 #include "../Threading/Atomic.hpp"
 #include "../Base/Utility.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace non_atomic_types
@@ -745,7 +746,7 @@ namespace hsd
         /// @return A shared owner for the newly constructed object.
         template < typename T, typename Allocator = allocator, typename... Args >
         requires (DefaultConstructible<Allocator> && IsSame<remove_array_t<T>, T>)
-        static constexpr typename MakeShr<T, Allocator>::single_object 
+        constexpr typename MakeShr<T, Allocator>::single_object 
         make_shared(Args&&... args)
         {
             Allocator _alloc;
@@ -780,7 +781,7 @@ namespace hsd
         /// @return A shared owner for the newly constructed object.
         template < typename T, typename Allocator = allocator, typename U, typename... Args >
         requires (IsSame<remove_array_t<T>, T> && IsSame<Allocator, U>)
-        static constexpr typename MakeShr<T, Allocator>::single_object 
+        constexpr typename MakeShr<T, Allocator>::single_object 
         make_shared(U& alloc, Args&&... args)
         {
             if constexpr (shared_detail::can_fuse<remove_array_t<T>>)
@@ -811,7 +812,7 @@ namespace hsd
         /// @return A shared owner for the newly allocated array.
         template < typename T, typename Allocator = allocator >
         requires (DefaultConstructible<Allocator> && !IsSame<remove_array_t<T>, T>)
-        static constexpr typename MakeShr<T, Allocator>::array
+        constexpr typename MakeShr<T, Allocator>::array
         make_shared(usize size)
         {
             Allocator _alloc;
@@ -824,7 +825,7 @@ namespace hsd
         /// @return A shared owner for the newly allocated array.
         template < typename T, typename Allocator = allocator, typename U >
         requires (!IsSame<remove_array_t<T>, T> && IsSame<Allocator, U>)
-        static constexpr typename MakeShr<T, Allocator>::array
+        constexpr typename MakeShr<T, Allocator>::array
         make_shared(U& alloc, usize size)
         {
             return {alloc, size};
@@ -832,7 +833,7 @@ namespace hsd
 
         /// @brief Deleted overload preventing unsupported bounded-array objects.
         template < typename T, typename Allocator = allocator, typename... Args >
-        static constexpr typename MakeShr<T, Allocator>::invalid_type 
+        constexpr typename MakeShr<T, Allocator>::invalid_type 
         make_shared(Args&&...) = delete;
     }
 
@@ -1569,7 +1570,7 @@ namespace hsd
         /// @return A shared owner for the newly constructed object.
         template < typename T, typename Allocator = allocator, typename... Args >
         requires (DefaultConstructible<Allocator> && IsSame<remove_array_t<T>, T>)
-        static constexpr typename MakeShr<T, Allocator>::single_object 
+        constexpr typename MakeShr<T, Allocator>::single_object 
         make_shared(Args&&... args)
         {
             Allocator _alloc;
@@ -1604,7 +1605,7 @@ namespace hsd
         /// @return A shared owner for the newly constructed object.
         template < typename T, typename Allocator = allocator, typename U, typename... Args >
         requires (IsSame<remove_array_t<T>, T> && IsSame<Allocator, U>)
-        static constexpr typename MakeShr<T, Allocator>::single_object 
+        constexpr typename MakeShr<T, Allocator>::single_object 
         make_shared(U& alloc, Args&&... args)
         {
             if constexpr (shared_detail::can_fuse<remove_array_t<T>>)
@@ -1635,7 +1636,7 @@ namespace hsd
         /// @return A shared owner for the newly allocated array.
         template < typename T, typename Allocator = allocator >
         requires (DefaultConstructible<Allocator> && !IsSame<remove_array_t<T>, T>)
-        static constexpr typename MakeShr<T, Allocator>::array
+        constexpr typename MakeShr<T, Allocator>::array
         make_shared(usize size)
         {
             Allocator _alloc;
@@ -1648,7 +1649,7 @@ namespace hsd
         /// @return A shared owner for the newly allocated array.
         template < typename T, typename Allocator = allocator, typename U >
         requires (!IsSame<remove_array_t<T>, T> && IsSame<Allocator, U>)
-        static constexpr typename MakeShr<T, Allocator>::array
+        constexpr typename MakeShr<T, Allocator>::array
         make_shared(U& alloc, usize size)
         {
             return {alloc, size};
@@ -1656,7 +1657,7 @@ namespace hsd
 
         /// @brief Deleted overload preventing unsupported bounded-array objects.
         template < typename T, typename Allocator = allocator, typename... Args >
-        static constexpr typename MakeShr<T, Allocator>::invalid_type 
+        constexpr typename MakeShr<T, Allocator>::invalid_type 
         make_shared(Args&&...) = delete;
     }
 
@@ -1671,7 +1672,7 @@ namespace hsd
     /// @param args Constructor arguments forwarded to `T`.
     /// @return A non-atomic shared owner.
     template < typename T, typename Allocator = allocator, typename... Args >
-    static constexpr auto make_unsafe_shared(Args&&... args)
+    constexpr auto make_unsafe_shared(Args&&... args)
     {
         return non_atomic_types::make_shared<T, Allocator>(
             hsd::forward<Args>(args)...
@@ -1682,7 +1683,7 @@ namespace hsd
     /// @param args Constructor arguments forwarded to `T`.
     /// @return An atomic shared owner.
     template < typename T, typename Allocator = allocator, typename... Args >
-    static constexpr auto make_safe_shared(Args&&... args)
+    constexpr auto make_safe_shared(Args&&... args)
     {
         return atomic_types::make_shared<T, Allocator>(
             hsd::forward<Args>(args)...
@@ -1695,7 +1696,7 @@ namespace hsd
     /// @return A non-atomic shared owner.
     template < typename T, typename Allocator = allocator, typename U, typename... Args >
     requires (!Constructible<T, U&, Args...>)
-    static constexpr auto make_unsafe_shared(U& alloc, Args&&... args)
+    constexpr auto make_unsafe_shared(U& alloc, Args&&... args)
     {
         return non_atomic_types::make_shared<T, Allocator, U, Args...>(
             alloc, hsd::forward<Args>(args)...
@@ -1708,7 +1709,7 @@ namespace hsd
     /// @return An atomic shared owner.
     template < typename T, typename Allocator = allocator, typename U, typename... Args >
     requires (!Constructible<T, U&, Args...>)
-    static constexpr auto make_safe_shared(U& alloc, Args&&... args)
+    constexpr auto make_safe_shared(U& alloc, Args&&... args)
     {
         return atomic_types::make_shared<T, Allocator, U, Args...>(
             alloc, hsd::forward<Args>(args)...
@@ -1719,7 +1720,7 @@ namespace hsd
     /// @param size Number of array elements.
     /// @return A non-atomic shared array owner.
     template < typename T, typename Allocator = allocator >
-    static constexpr auto make_unsafe_shared(usize size)
+    constexpr auto make_unsafe_shared(usize size)
     {
         return non_atomic_types::make_shared<T, Allocator>(size);
     }
@@ -1728,7 +1729,7 @@ namespace hsd
     /// @param size Number of array elements.
     /// @return An atomic shared array owner.
     template < typename T, typename Allocator = allocator >
-    static constexpr auto make_safe_shared(usize size)
+    constexpr auto make_safe_shared(usize size)
     {
         return atomic_types::make_shared<T, Allocator>(size);
     }
@@ -1738,7 +1739,7 @@ namespace hsd
     /// @param size Number of array elements.
     /// @return A non-atomic shared array owner.
     template < typename T, typename Allocator = allocator, typename U >
-    static constexpr auto make_unsafe_shared(U& alloc, usize size)
+    constexpr auto make_unsafe_shared(U& alloc, usize size)
     {
         return non_atomic_types::make_shared<T, Allocator, U>(alloc, size);
     }
@@ -1748,7 +1749,7 @@ namespace hsd
     /// @param size Number of array elements.
     /// @return An atomic shared array owner.
     template < typename T, typename Allocator = allocator, typename U >
-    static constexpr auto make_safe_shared(U& alloc, usize size)
+    constexpr auto make_safe_shared(U& alloc, usize size)
     {
         return atomic_types::make_shared<T, Allocator, U>(alloc, size);
     }

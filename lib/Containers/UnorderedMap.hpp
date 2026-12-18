@@ -9,31 +9,12 @@
 #include "Vector.hpp"
 #include "../Base/Hash.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace umap_detail
     {
-        /// @brief Error returned when a key is absent from the map.
-        struct bad_key
-        {
-            /// @brief Returns the missing-key diagnostic.
-            /// @return A stable diagnostic string.
-            constexpr const char* pretty_error() const
-            {
-                return "Tried to use an invalid key";
-            }
-        };
 
-        /// @brief Error returned when an iterator does not identify an element.
-        struct bad_access
-        {
-            /// @brief Returns the invalid-access diagnostic.
-            /// @return A stable diagnostic string.
-            constexpr const char* pretty_error() const
-            {
-                return "Tried to access an element out of bounds";
-            }
-        };
     } // namespace umap_detail
 
     /// @brief Allocator-aware hash map with separate value and bucket storage.
@@ -412,28 +393,28 @@ namespace hsd
 
         /// @brief Returns checked mutable lookup for `key`.
         /// @param key Key searched for.
-        /// @return Reference result or `bad_key` when absent.
+        /// @return Reference result or `runtime_error` when absent.
         constexpr auto at(const Key& key)
-            -> result<reference<T>, umap_detail::bad_key>
+            -> result<reference<T>, runtime_error>
         {
             usize _data_index = _get(key);
 
             if (_data_index == static_cast<usize>(-1))
-                return umap_detail::bad_key{};
+                return runtime_error{"Tried to use an invalid key"};
 
             return {_data[_data_index].second};
         }
 
         /// @brief Returns checked const lookup for `key`.
         /// @param key Key searched for.
-        /// @return Const reference result or `bad_key` when absent.
+        /// @return Const reference result or `runtime_error` when absent.
         constexpr auto at(const Key& key) const
-            -> result<reference<const T>, umap_detail::bad_key>
+            -> result<reference<const T>, runtime_error>
         {
             usize _data_index = _get(key);
 
             if (_data_index == static_cast<usize>(-1))
-                return umap_detail::bad_key{};
+                return runtime_error{"Tried to use an invalid key"};
 
             return {_data[_data_index].second};
         }
@@ -490,16 +471,16 @@ namespace hsd
 
         /// @brief Erases the element at `pos` and rebuilds bucket indices.
         /// @param pos Iterator identifying the record to erase.
-        /// @return Iterator to the next record, or `bad_access` for an invalid position.
+        /// @return Iterator to the next record, or `runtime_error` for an invalid position.
         constexpr auto erase(const_iterator pos)
-            -> result<iterator, umap_detail::bad_access>
+            -> result<iterator, runtime_error>
         {
             const usize _index = static_cast<usize>(pos - _data.cbegin());
 
             // A position outside the records is reported, before any record is touched.
             if (_index >= _data.size())
             {
-                return umap_detail::bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
             }
 
             auto _new_iter = _data

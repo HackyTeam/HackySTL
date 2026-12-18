@@ -10,7 +10,7 @@ struct payload
 // A non-const any gives mutable access through its casts.
 static void test_mutable_casts()
 {
-    hsd::any value{payload{4}};
+    hsd::any<> value{payload{4}};
 
     static_assert(hsd::is_same<decltype(value.cast_if<payload>()), payload*>::value);
     value.cast_if<payload>()->number = 5;
@@ -26,7 +26,7 @@ static void test_mutable_casts()
 // A const any gives read-only access through its casts.
 static void test_const_casts()
 {
-    const hsd::any value{payload{7}};
+    const hsd::any<> value{payload{7}};
 
     static_assert(hsd::is_same<decltype(value.cast_if<payload>()), const payload*>::value);
     static_assert(hsd::is_same<decltype(value.cast_to<payload>().unwrap().get()), const payload&>::value);

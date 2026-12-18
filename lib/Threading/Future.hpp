@@ -9,6 +9,7 @@
 #include "ConditionVariable.hpp"
 #include "../Wrappers/SharedPtr.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     template <typename>

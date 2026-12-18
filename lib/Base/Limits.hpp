@@ -13,6 +13,7 @@
 #undef max
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Numeric boundary and floating-point metadata for a scalar type.
@@ -126,7 +127,7 @@ namespace hsd
         template <typename T>
         /// @brief Computes the exponent bit count used by a floating type.
         /// @return Number of exponent bits inferred from `limits<T>`.
-        static constexpr auto _exp_bits()
+        constexpr auto _exp_bits()
         {
             hsd::usize _sz = 0;
             auto _max_exp = (limits<T>::max_exponent + 1) * 2;
@@ -152,7 +153,7 @@ namespace hsd
         template <typename T>
         /// @brief Builds positive infinity from its bit pattern.
         /// @return Infinity for `T`, which is `float`, `double`, or x87 `long double`.
-        static constexpr T _infinity()
+        constexpr T _infinity()
         {
             if constexpr (sizeof(T) == 4)
             {
@@ -171,7 +172,7 @@ namespace hsd
         template <typename T>
         /// @brief Builds a quiet NaN from its bit pattern.
         /// @return Quiet NaN for `T`, which is `float`, `double`, or x87 `long double`.
-        static constexpr T _quiet_nan()
+        constexpr T _quiet_nan()
         {
             if constexpr (sizeof(T) == 4)
             {
@@ -191,7 +192,7 @@ namespace hsd
         /// @details Literals such as `0x1p-16382L` overflow a `double` literal on MSVC,
         /// so the x87 bit pattern is used instead.
         template <typename T>
-        static constexpr T _extended(f64 as_double, [[maybe_unused]] _x87_bits as_x87)
+        constexpr T _extended(f64 as_double, [[maybe_unused]] _x87_bits as_x87)
         {
             if constexpr (sizeof(T) == 8)
             {

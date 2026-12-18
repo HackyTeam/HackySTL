@@ -1,6 +1,7 @@
-# Runs the whole test suite on Linux with GCC 16 and Clang 22, without sanitizers.
-# The JUnit report of each run is attached to the workflow run. The "tests" badge
-# in README.md shows the result of this workflow.
+# Runs the whole test suite on Linux with GCC 16 and Clang 23, without sanitizers.
+# The libcxx job runs the suite with Clang 23 and libc++ 23 instead of libstdc++.
+# The JUnit report of each run is attached to the workflow run. On pushes to main, the
+# GCC 16 job publishes the "tests" badge in README.md to the badges branch.
 name: tests
 
 on:
@@ -9,14 +10,20 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+
 jobs:
   tests:
     runs-on: ubuntu-latest
+    # Publishing the badge pushes to the badges branch, so this job can write to the repository.
+    permissions:
+      contents: write
 
     strategy:
       fail-fast: false
       matrix:
-        cpp_compiler: [g++-16, clang++-22]
+        cpp_compiler: [g++-16, clang++-23]
 
     steps:
     - uses: actions/checkout@v4
@@ -27,7 +34,7 @@ jobs:
       with:
         python-version: "3.x"
 
-    - name: Install GCC 16 and Clang 22
+    - name: Install GCC 16 and Clang 23
       # The same toolchain as the build workflow. See cmake-multi-platform.yml for why.
       run: |
         sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
@@ -35,7 +42,7 @@ jobs:
         sudo apt-get install -y g++-16
         wget -O llvm.sh https://apt.llvm.org/llvm.sh
         chmod +x llvm.sh
-        sudo ./llvm.sh 22
+        sudo ./llvm.sh 23
 
     - name: Configure CMake
       run: >
@@ -51,9 +58,65 @@ jobs:
       # A relative --output-junit path is written inside the build directory.
       run: ctest --test-dir build --output-on-failure --output-junit junit.xml
 
+    - name: Write tests badge
+      if: always() && matrix.cpp_compiler == 'g++-16'
+      run: python3 cmake/WriteBadge.py junit tests build/junit.xml build/badges/tests.json
+
+    - name: Publish tests badge
+      if: always() && github.event_name == 'push' && matrix.cpp_compiler == 'g++-16' && hashFiles('build/badges/tests.json') != ''
+      run: bash cmake/PublishBadge.sh build/badges/tests.json
+
     - name: Upload test report
       if: always()
       uses: actions/upload-artifact@v4
       with:
         name: junit-${{ matrix.cpp_compiler == 'g++-16' && 'gcc' || 'clang' }}
+        path: build/junit.xml
+
+  libcxx:
+    name: libc++23
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      # The example checks run cmake/RunCases.py through CTest.
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.x"
+
+    - name: Install Clang 23 and libc++23
+      # Builds with Clang and its own C++ library, so GCC is not used for this job.
+      run: |
+        wget -O llvm.sh https://apt.llvm.org/llvm.sh
+        chmod +x llvm.sh
+        sudo ./llvm.sh 23
+        sudo apt-get update
+        sudo apt-get install -y libc++-23-dev libc++abi-23-dev
+
+    - name: Configure CMake
+      # The same flags as the libc++ build tree used during development. Compiling and
+      # linking both use -stdlib=libc++, so the library is not mixed with libstdc++.
+      run: >
+        cmake -S . -B build
+        -DCMAKE_CXX_COMPILER=clang++-23
+        -DCMAKE_BUILD_TYPE=Debug
+        -DHACKYSTL_ENABLE_SANITIZERS=OFF
+        -DCMAKE_CXX_FLAGS=-stdlib=libc++
+        -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++
+        -DCMAKE_SHARED_LINKER_FLAGS=-stdlib=libc++
+
+    - name: Build
+      run: cmake --build build --parallel 4
+
+    - name: Test
+      # A relative --output-junit path is written inside the build directory.
+      run: ctest --test-dir build --output-on-failure --output-junit junit.xml
+
+    - name: Upload test report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: junit-libcxx
         path: build/junit.xml

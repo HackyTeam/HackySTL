@@ -9,6 +9,7 @@
 #include "../Base/ReverseIterator.hpp"
 #include "../Wrappers/Reference.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd 
 {
     /// @brief Allocator-aware circular double-ended sequence container.
@@ -191,17 +192,6 @@ namespace hsd
             constexpr const auto* operator->() const
             {
                 return _get_address();
-            }
-        };
-
-        /// @brief Error returned for an invalid deque position.
-        struct bad_access
-        {
-            /// @brief Returns the invalid-position diagnostic.
-            /// @return A stable diagnostic string.
-            constexpr const char* pretty_error() const
-            {
-                return "Tried to access an element out of bounds";
             }
         };
 
@@ -565,12 +555,12 @@ namespace hsd
         /// @brief Erases the half-open range `[from, to)`.
         /// @param from First iterator erased.
         /// @param to Iterator one past the erased range.
-        /// @return Iterator to the next logical element, or `bad_access`.
+        /// @return Iterator to the next logical element, or `runtime_error`.
         constexpr auto erase_for(const_iterator from, const_iterator to)
-            -> result<iterator, bad_access>
+            -> result<iterator, runtime_error>
         {
             if (from._data < _front._data || to._data > _back._data || (to - from) > _size)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             iterator _from_it = from;
             iterator _to_it = to;
@@ -597,7 +587,7 @@ namespace hsd
 
         /// @brief Erases one element at `pos`.
         /// @param pos Iterator identifying the erased element.
-        /// @return Iterator to the next element, or `bad_access`.
+        /// @return Iterator to the next element, or `runtime_error`.
         constexpr auto erase(const_iterator pos)
         {
             iterator _pos = pos;
@@ -763,22 +753,22 @@ namespace hsd
 
         /// @brief Returns checked mutable access by logical index.
         /// @param index Zero-based logical index.
-        /// @return Element reference or `bad_access` when out of range.
+        /// @return Element reference or `runtime_error` when out of range.
         constexpr auto at(usize index)
-            -> result<reference<T>, bad_access>
+            -> result<reference<T>, runtime_error>
         {
-            if (index >= _size) return bad_access{};
+            if (index >= _size) return runtime_error{"Tried to access an element out of bounds"};
 
             return {at_unchecked(index)};
         }
 
         /// @brief Returns checked const access by logical index.
         /// @param index Zero-based logical index.
-        /// @return Const element reference or `bad_access` when out of range.
+        /// @return Const element reference or `runtime_error` when out of range.
         constexpr auto at(usize index) const
-            -> result<reference<const T>, bad_access>
+            -> result<reference<const T>, runtime_error>
         {
-            if (index >= _size) return bad_access{};
+            if (index >= _size) return runtime_error{"Tried to access an element out of bounds"};
 
             return {at_unchecked(index)};
         }

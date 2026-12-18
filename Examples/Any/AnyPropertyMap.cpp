@@ -13,7 +13,7 @@ using namespace hsd::format_literals;
 class property_map
 {
 private:
-    hsd::unordered_map<hsd::string, hsd::any> _items;
+    hsd::unordered_map<hsd::string, hsd::any<>> _items;
 
 public:
     template <typename T>
@@ -21,7 +21,7 @@ public:
     {
         // operator[] creates the entry when it is missing, then assignment
         // replaces whatever type the any held before.
-        _items[hsd::string{name}] = hsd::any{hsd::move(value)};
+        _items[hsd::string{name}] = hsd::any<>{hsd::move(value)};
     }
 
     // Returns a pointer to the stored T, or null when the name is missing

@@ -5,6 +5,7 @@
 #include <Containers/Vector.hpp>
 
 #include <Support/TestSupport.hpp>
+#include <type_traits>
 
 struct counted_value
 {
@@ -193,6 +194,9 @@ static void test_vector_edge_cases()
     fixed.emplace_back(2);
     assert(fixed.size() == 2);
 }
+
+// The allocator constructor is explicit, so an allocator does not convert to a vector.
+static_assert(!std::is_convertible_v<hsd::allocator, hsd::vector<int>>);
 
 int main()
 {

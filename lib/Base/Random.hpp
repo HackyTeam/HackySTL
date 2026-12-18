@@ -8,6 +8,7 @@
 #include "Limits.hpp"
 #include "Result.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Parameterized Mersenne Twister pseudo-random engine.

@@ -7,6 +7,7 @@
 
 #include "Concepts.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Hash customization point parameterized by result and key types.

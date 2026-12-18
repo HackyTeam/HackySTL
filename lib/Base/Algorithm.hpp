@@ -8,6 +8,7 @@
 #include "Utility.hpp"
 #include "Concepts.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Constrains a type to a sized, indexable container of unsigned
@@ -224,7 +225,7 @@ namespace hsd
     /// containers are left untouched.
     ///
     template <DigitVector Vec>
-    static constexpr void radix_sort(Vec& arr)
+    constexpr void radix_sort(Vec& arr)
     {
         radix_sorter<Vec>::sort(arr, [](const auto& lhs, const auto& rhs)
         {
@@ -242,7 +243,7 @@ namespace hsd
     /// The result is always ascending, so `pred` only needs to find the largest.
     ///
     template <DigitVector Vec>
-    static constexpr void radix_sort(Vec& arr, auto&& pred)
+    constexpr void radix_sort(Vec& arr, auto&& pred)
     {
         radix_sorter<Vec>::sort(arr, pred);
     }
@@ -261,7 +262,7 @@ namespace hsd
     ///
     template <typename Vec, typename Getter>
     requires (DigitVectorGetter<Vec, Getter>)
-    static constexpr void radix_sort(Vec& arr, auto&& pred, Getter&& get_digit)
+    constexpr void radix_sort(Vec& arr, auto&& pred, Getter&& get_digit)
     {
         radix_sorter<Vec>::sort(arr, pred, get_digit);
     }
@@ -675,7 +676,7 @@ namespace hsd
     /// @return `length()` when the container has one, otherwise `size()`.
     ///
     template <typename Vec>
-    static constexpr usize _sort_count(Vec& arr)
+    constexpr usize _sort_count(Vec& arr)
     {
         if constexpr (requires {arr.length();})
         {
@@ -696,7 +697,7 @@ namespace hsd
     /// single-element containers are left untouched.
     ///
     template <ArrayLikeComparable Vec>
-    static constexpr void insertion_sort(Vec& arr)
+    constexpr void insertion_sort(Vec& arr)
     {
         const usize _count = _sort_count(arr);
 
@@ -717,7 +718,7 @@ namespace hsd
     /// @param pred - Strict-ordering comparator forwarded to `insertion_sorter`.
     ///
     template <ArrayLikeSized Vec>
-    static constexpr void insertion_sort(Vec& arr, auto&& pred)
+    constexpr void insertion_sort(Vec& arr, auto&& pred)
     {
         const usize _count = _sort_count(arr);
 
@@ -736,7 +737,7 @@ namespace hsd
     /// single-element containers are left untouched.
     ///
     template <ArrayLikeComparable Vec>
-    static constexpr void heap_sort(Vec& arr)
+    constexpr void heap_sort(Vec& arr)
     {
         const usize _count = _sort_count(arr);
 
@@ -757,7 +758,7 @@ namespace hsd
     /// @param pred - Strict-ordering comparator forwarded to `heap_sorter`.
     ///
     template <ArrayLikeSized Vec>
-    static constexpr void heap_sort(Vec& arr, auto&& pred)
+    constexpr void heap_sort(Vec& arr, auto&& pred)
     {
         const usize _count = _sort_count(arr);
 
@@ -777,7 +778,7 @@ namespace hsd
     /// single-element containers are left untouched.
     ///
     template <ArrayLikeComparable Vec>
-    static constexpr void introsort(Vec& arr)
+    constexpr void introsort(Vec& arr)
     {
         const usize _count = _sort_count(arr);
 
@@ -798,7 +799,7 @@ namespace hsd
     /// @param pred - Strict-ordering comparator forwarded to `introsorter`.
     ///
     template <ArrayLikeSized Vec>
-    static constexpr void introsort(Vec& arr, auto&& pred)
+    constexpr void introsort(Vec& arr, auto&& pred)
     {
         const usize _count = _sort_count(arr);
 
@@ -818,7 +819,7 @@ namespace hsd
     /// single-element containers are left untouched.
     ///
     template <ArrayLikeComparable Vec>
-    static constexpr void quick_sort(Vec& arr)
+    constexpr void quick_sort(Vec& arr)
     {
         introsort(arr);
     }
@@ -834,7 +835,7 @@ namespace hsd
     /// @param pred - Strict-ordering comparator forwarded to `introsorter`.
     ///
     template <ArrayLikeSized Vec>
-    static constexpr void quick_sort(Vec& arr, auto&& pred)
+    constexpr void quick_sort(Vec& arr, auto&& pred)
     {
         introsort(arr, pred);
     }

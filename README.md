@@ -14,14 +14,19 @@ and networking need the platform's thread and socket libraries at link time.
 # Build status
 
 [![build](https://github.com/HackyTeam/HackySTL/actions/workflows/cmake-multi-platform.yml/badge.svg?branch=main)](https://github.com/HackyTeam/HackySTL/actions/workflows/cmake-multi-platform.yml)
-[![tests](https://github.com/HackyTeam/HackySTL/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/HackyTeam/HackySTL/actions/workflows/tests.yml)
-[![asan](https://github.com/HackyTeam/HackySTL/actions/workflows/asan.yml/badge.svg?branch=main)](https://github.com/HackyTeam/HackySTL/actions/workflows/asan.yml)
-[![coverage](https://github.com/HackyTeam/HackySTL/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/HackyTeam/HackySTL/actions/workflows/coverage.yml)
+[![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FHackyTeam%2FHackySTL%2Fbadges%2Ftests.json)](https://github.com/HackyTeam/HackySTL/actions/workflows/tests.yml)
+[![asan](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FHackyTeam%2FHackySTL%2Fbadges%2Fasan.json)](https://github.com/HackyTeam/HackySTL/actions/workflows/asan.yml)
+[![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FHackyTeam%2FHackySTL%2Fbadges%2Fcoverage.json)](https://github.com/HackyTeam/HackySTL/actions/workflows/coverage.yml)
 
-- **build:** Linux with GCC 16 and Clang 22, and Windows with MSVC, all in Debug.
-- **tests:** the whole CTest suite on Linux with GCC 16 and Clang 22. Each run attaches a JUnit report.
+- **build:** Linux with GCC 16 and Clang 23, and Windows with MSVC, all in Debug.
+- **tests:** the whole CTest suite on Linux with GCC 16 and Clang 23. Each run attaches a JUnit report.
 - **asan:** the same suite under AddressSanitizer and UndefinedBehaviorSanitizer.
 - **coverage:** gcov line, function and branch coverage of `lib/`. Each run attaches the HTML report.
+
+The `tests` and `asan` badges show `passing [passed/run]` from the GCC 16 job: the tests
+that ran and passed, not counting disabled tests. The `coverage` badge shows the line
+coverage of `lib/`. These badges are read from the `badges` branch, which the workflows
+update on pushes to `main`.
 
 # What it contains
 
@@ -59,7 +64,7 @@ and networking need the platform's thread and socket libraries at link time.
 - **Latest standard only.** Older compilers and older language versions are not
   supported.
 
-Continuous integration builds and tests the project with GCC 16 and Clang 22 on
+Continuous integration builds and tests the project with GCC 16 and Clang 23 on
 Linux, and with MSVC on Windows. The default build runs the test suite under
 AddressSanitizer and UndefinedBehaviorSanitizer on GCC and Clang. The full header
 list is in [Docs/LibraryReference.md](Docs/LibraryReference.md), and the test and

@@ -11,39 +11,11 @@
 #include "Types.hpp"
 #include "Utility.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace allocator_detail
     {
-        ///
-        /// @brief Describes a failure reported by an allocator operation.
-        ///
-        class allocator_error
-        {
-        private:
-            /// @brief Human-readable description of the failure.
-            const char* _err = nullptr;
-
-        public:
-            ///
-            /// @brief Builds an error from a static description string.
-            ///
-            /// @param error - Human-readable description of the failure.
-            ///
-            constexpr allocator_error(const char* error)
-                : _err{error}
-            {}
-
-            ///
-            /// @brief Gets the human-readable description of the failure.
-            ///
-            /// @return The description passed at construction.
-            ///
-            const char* pretty_error() const
-            {
-                return _err;
-            }
-        };
 
         ///
         /// @brief Metadata for one allocation region in a buffered allocator.
@@ -69,7 +41,7 @@ namespace hsd
         /// @param alignment - Required address alignment.
         /// @return The first aligned address at or after `ptr`.
         ///
-        static inline auto* align_pointer(uchar* ptr, usize alignment)
+        inline auto* align_pointer(uchar* ptr, usize alignment)
         {
             auto _address = reinterpret_cast<uptr>(ptr);
             _address = (_address + alignment - 1) & ~(alignment - 1);
@@ -82,7 +54,7 @@ namespace hsd
         /// @param ptr - Block whose data address is requested.
         /// @return The allocated address, or `nullptr` when the block is free.
         ///
-        static inline auto* get_block_data(block* ptr)
+        inline auto* get_block_data(block* ptr)
         {
             if (ptr->data_offset == 0) return static_cast<uchar*>(nullptr);
 
@@ -107,25 +79,25 @@ namespace hsd
         ///
         template <typename T>
         [[nodiscard]] static inline auto allocate(usize size)
-            -> result<T*, allocator_detail::allocator_error>
+            -> result<T*, runtime_error>
         {
             if (size == 0) return static_cast<T*>(nullptr);
 
             if (size > limits<usize>::max / sizeof(T))
             {
-                return allocator_detail::allocator_error{"Bad length for allocation"};
+                return runtime_error{"Bad length for allocation"};
             }
 
             if constexpr (alignof(T) > alignof(max_align_t))
             {
-                return allocator_detail::allocator_error{"Unsupported alignment"};
+                return runtime_error{"Unsupported alignment"};
             }
 
             T* _result = static_cast<T*>(malloc(sizeof(T) * size));
 
             if (_result == nullptr)
             {
-                return allocator_detail::allocator_error{"No space left in RAM"};
+                return runtime_error{"No space left in RAM"};
             }
             else
             {
@@ -140,7 +112,7 @@ namespace hsd
         /// @return An empty error option.
         ///
         static inline auto deallocate(void* ptr, usize)
-            -> option_err<allocator_detail::allocator_error>
+            -> option_err<runtime_error>
         {
             free(ptr);
             return {};
@@ -187,14 +159,14 @@ namespace hsd
         ///
         template <typename T>
         [[nodiscard]] static inline auto allocate(usize size)
-            -> result<T*, allocator_detail::allocator_error>
+            -> result<T*, runtime_error>
         {
             if (size == 0) return static_cast<T*>(nullptr);
 
             #ifndef __cpp_aligned_new
             if constexpr (alignof(T) > alignof(max_align_t))
             {
-                return allocator_detail::allocator_error{"Unsupported alignment"};
+                return runtime_error{"Unsupported alignment"};
             }
             #endif
 
@@ -208,7 +180,7 @@ namespace hsd
 
             if (size > (limits<usize>::max - _overhead) / sizeof(T))
             {
-                return allocator_detail::allocator_error{"Bad length for allocation"};
+                return runtime_error{"Bad length for allocation"};
             }
 
             auto _alloc_size = _overhead + size * sizeof(T);
@@ -218,7 +190,7 @@ namespace hsd
 
             if (_header == nullptr)
             {
-                return allocator_detail::allocator_error{"No space left in RAM"};
+                return runtime_error{"No space left in RAM"};
             }
 
             hsd::construct_at(
@@ -250,7 +222,7 @@ namespace hsd
         ///
         template <typename T>
         static inline auto deallocate(T* ptr, usize)
-            -> option_err<allocator_detail::allocator_error>
+            -> option_err<runtime_error>
         {
             if (ptr == nullptr) return {};
 
@@ -287,16 +259,8 @@ namespace hsd
         usize _size = 0;
         /// @brief Block header type used to track free/allocated regions.
         using block_type = allocator_detail::block;
-
-        ///
-        /// @brief Gets the first block header, stored at the start of `_buf`.
-        ///
-        /// @return The first block header.
-        ///
-        auto* _first_block() const
-        {
-            return reinterpret_cast<block_type*>(_buf);
-        }
+        /// @brief First block header: the object constructed at the start of `_buf`.
+        block_type* _head = nullptr;
         
     public:
         ///
@@ -329,8 +293,8 @@ namespace hsd
             _buf = _aligned_buf;
             _size = size - _prefix_size;
 
-            hsd::construct_at(
-                _first_block(),
+            _head = hsd::construct_at(
+                reinterpret_cast<block_type*>(_buf),
                 block_type{_size - sizeof(block_type), 0, nullptr}
             );
         }
@@ -358,18 +322,18 @@ namespace hsd
         ///
         template <typename T>
         [[nodiscard]] inline auto allocate(usize size)
-            -> result<T*, allocator_detail::allocator_error>
+            -> result<T*, runtime_error>
         {
             if (size > limits<usize>::max / sizeof(T))
             {
-                return allocator_detail::allocator_error{"Bad length for allocation"};
+                return runtime_error{"Bad length for allocation"};
             }
 
             if (size == 0) return static_cast<T*>(nullptr);
 
             auto _data_size = size * sizeof(T);
 
-            for (auto* _block = _first_block();
+            for (auto* _block = _head;
                 _block != nullptr; _block = _block->next)
             {
                 if (_block->data_offset != 0) continue;
@@ -400,14 +364,11 @@ namespace hsd
                     _consumed_size <= _block->size &&
                     _block->size - _consumed_size > sizeof(block_type))
                 {
-                    auto* _next_block = reinterpret_cast<block_type*>(
-                        _next_address
-                    );
                     auto _next_size = _block->size -
                         _consumed_size - sizeof(block_type);
 
-                    hsd::construct_at(
-                        _next_block,
+                    auto* _next_block = hsd::construct_at(
+                        reinterpret_cast<block_type*>(_next_address),
                         block_type{_next_size, 0, _block->next}
                     );
 
@@ -422,7 +383,7 @@ namespace hsd
                 return reinterpret_cast<T*>(_data);
             }
 
-            return allocator_detail::allocator_error{"Insufficient memory"};
+            return runtime_error{"Insufficient memory"};
         }
 
         ///
@@ -437,7 +398,7 @@ namespace hsd
         ///
         template <typename T>
         inline auto deallocate(T* ptr, usize)
-            -> option_err<allocator_detail::allocator_error>
+            -> option_err<runtime_error>
         {
             if (ptr == nullptr)
             {
@@ -450,12 +411,12 @@ namespace hsd
                 _raw_ptr < _buf + sizeof(block_type) ||
                 _raw_ptr >= _buf + _size)
             {
-                return allocator_detail::allocator_error{"Pointer out of bounds"};
+                return runtime_error{"Pointer out of bounds"};
             }
 
             block_type* _previous = nullptr;
 
-            for (auto* _block = _first_block();
+            for (auto* _block = _head;
                 _block != nullptr; _block = _block->next)
             {
                 if (allocator_detail::get_block_data(_block) == _raw_ptr)
@@ -485,7 +446,7 @@ namespace hsd
                 _previous = _block;
             }
 
-            return allocator_detail::allocator_error{"Pointer was not allocated by this buffer"};
+            return runtime_error{"Pointer was not allocated by this buffer"};
         }
 
         ///

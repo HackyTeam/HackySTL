@@ -7,6 +7,7 @@
 
 #include "../Base/Utility.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Non-owning reference wrapper used in result-returning APIs.

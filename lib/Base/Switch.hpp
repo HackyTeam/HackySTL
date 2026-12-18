@@ -7,6 +7,7 @@
 
 #include "Result.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace switch_detail
@@ -359,7 +360,7 @@ namespace hsd
     /// @param default_case - Default branch, run unconditionally.
     ///
     template <typename T, typename Func> 
-    static constexpr void switch_cases(const T&, default_case<Func> default_case)
+    constexpr void switch_cases(const T&, default_case<Func> default_case)
     {
         default_case().unwrap();
     }
@@ -378,7 +379,7 @@ namespace hsd
     /// @param case_pairs - Remaining cases, tried when this one does not match.
     ///
     template <typename Op, typename T, typename U, typename Func, typename... Pairs> 
-    static constexpr void switch_cases(const T& compare_value, 
+    constexpr void switch_cases(const T& compare_value, 
         case_pair<Op, U, Func> case_pair, Pairs... case_pairs)
     {
         if (case_pair(compare_value).unwrap()) return;

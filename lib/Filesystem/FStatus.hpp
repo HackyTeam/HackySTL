@@ -13,6 +13,7 @@
 
 #include <sys/stat.h>
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace filesystem

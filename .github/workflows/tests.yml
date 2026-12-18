@@ -1,5 +1,5 @@
-# Runs the whole test suite on Linux with GCC 16 and Clang 22, without sanitizers.
-# The libcxx job runs the suite with Clang 22 and libc++ 22 instead of libstdc++.
+# Runs the whole test suite on Linux with GCC 16 and Clang 23, without sanitizers.
+# The libcxx job runs the suite with Clang 23 and libc++ 23 instead of libstdc++.
 # The JUnit report of each run is attached to the workflow run. On pushes to main, the
 # GCC 16 job publishes the "tests" badge in README.md to the badges branch.
 name: tests
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cpp_compiler: [g++-16, clang++-22]
+        cpp_compiler: [g++-16, clang++-23]
 
     steps:
     - uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
       with:
         python-version: "3.x"
 
-    - name: Install GCC 16 and Clang 22
+    - name: Install GCC 16 and Clang 23
       # The same toolchain as the build workflow. See cmake-multi-platform.yml for why.
       run: |
         sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
@@ -42,7 +42,7 @@ jobs:
         sudo apt-get install -y g++-16
         wget -O llvm.sh https://apt.llvm.org/llvm.sh
         chmod +x llvm.sh
-        sudo ./llvm.sh 22
+        sudo ./llvm.sh 23
 
     - name: Configure CMake
       run: >
@@ -74,7 +74,7 @@ jobs:
         path: build/junit.xml
 
   libcxx:
-    name: libc++ 22
+    name: libc++23
     runs-on: ubuntu-latest
 
     steps:
@@ -86,21 +86,21 @@ jobs:
       with:
         python-version: "3.x"
 
-    - name: Install Clang 22 and libc++ 22
+    - name: Install Clang 23 and libc++23
       # Builds with Clang and its own C++ library, so GCC is not used for this job.
       run: |
         wget -O llvm.sh https://apt.llvm.org/llvm.sh
         chmod +x llvm.sh
-        sudo ./llvm.sh 22
+        sudo ./llvm.sh 23
         sudo apt-get update
-        sudo apt-get install -y libc++-22-dev libc++abi-22-dev
+        sudo apt-get install -y libc++-23-dev libc++abi-23-dev
 
     - name: Configure CMake
       # The same flags as the libc++ build tree used during development. Compiling and
       # linking both use -stdlib=libc++, so the library is not mixed with libstdc++.
       run: >
         cmake -S . -B build
-        -DCMAKE_CXX_COMPILER=clang++-22
+        -DCMAKE_CXX_COMPILER=clang++-23
         -DCMAKE_BUILD_TYPE=Debug
         -DHACKYSTL_ENABLE_SANITIZERS=OFF
         -DCMAKE_CXX_FLAGS=-stdlib=libc++

@@ -21,12 +21,12 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         build_type: [Debug]
-        cpp_compiler: [g++-16, clang++-22, cl]
+        cpp_compiler: [g++-16, clang++-23, cl]
         exclude:
           - os: windows-latest
             cpp_compiler: g++-16
           - os: windows-latest
-            cpp_compiler: clang++-22
+            cpp_compiler: clang++-23
           - os: ubuntu-latest
             cpp_compiler: cl
 
@@ -40,9 +40,9 @@ jobs:
       with:
         python-version: "3.x"
 
-    - name: Install GCC 16 and Clang 22
+    - name: Install GCC 16 and Clang 23
       # The tests include <print> and <expected>, which need a recent standard
-      # library. Ubuntu 24.04's default g++ is GCC 13. Clang 22 comes from the
+      # library. Ubuntu 24.04's default g++ is GCC 13. Clang 23 comes from the
       # LLVM apt repository, and it uses the libstdc++ from g++-16.
       if: runner.os == 'Linux'
       run: |
@@ -51,7 +51,7 @@ jobs:
         sudo apt-get install -y g++-16
         wget -O llvm.sh https://apt.llvm.org/llvm.sh
         chmod +x llvm.sh
-        sudo ./llvm.sh 22
+        sudo ./llvm.sh 23
 
     - name: Configure CMake
       # Debug matches the verification commands in AGENTS.md. Sanitizers are on by

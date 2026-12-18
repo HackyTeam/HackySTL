@@ -11,7 +11,7 @@ static constexpr hsd::usize max_text_length = 5200;
 // Compares every character of a conversion buffer with a null-terminated expected
 // text. Usable in constant expressions, so one check serves compile time and run time.
 template <typename Buf, typename CharT>
-static constexpr bool equals(const Buf& buf, const CharT* expected)
+constexpr bool equals(const Buf& buf, const CharT* expected)
 {
     hsd::usize _idx = 0;
 

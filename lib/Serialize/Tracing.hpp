@@ -12,6 +12,7 @@
 #include "../Threading/Lock.hpp"
 #include "../Threading/MonotonicClock.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief One finished scope.

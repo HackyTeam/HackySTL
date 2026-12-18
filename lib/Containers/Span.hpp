@@ -8,6 +8,7 @@
 #include "../Base/Result.hpp"
 #include "../Wrappers/Pair.hpp" 
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace span_detail

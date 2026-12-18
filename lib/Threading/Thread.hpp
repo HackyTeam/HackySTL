@@ -21,6 +21,7 @@
 #include <errno.h>
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd 
 {
     #if defined(HSD_PLATFORM_POSIX)

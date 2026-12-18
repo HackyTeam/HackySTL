@@ -10,6 +10,7 @@
 #include "../Base/CString.hpp"
 #include "../Base/Switch.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Per-tag ANSI SGR (Select Graphic Rendition) style state accumulated
@@ -172,7 +173,7 @@ namespace hsd
         /// already set in @p tag, rejecting a tag applied twice to one segment.
         /// @param tag Accumulated tag bits parsed so far for the current segment.
         /// @param duplicate Bit of the tag about to be applied.
-        static constexpr void _check_duplicate_tag(
+        constexpr void _check_duplicate_tag(
             usize tag, usize duplicate);
 
         /// @brief Finds the first occurrence of @p letter in a null-terminated
@@ -183,7 +184,7 @@ namespace hsd
         /// @return Index of the first match, or `static_cast<usize>(-1)` if
         /// @p letter does not occur before the terminating null.
         template <typename CharT>
-        static constexpr auto _find(const CharT* str, CharT letter);
+        constexpr auto _find(const CharT* str, CharT letter);
 
         /// @brief Packs the first @p sz characters of @p str into a #switchable
         /// so a tag name can be compared with `switch_cases`.
@@ -192,7 +193,7 @@ namespace hsd
         /// @param sz Number of characters of @p str to pack.
         /// @return Packed representation of the token.
         template <typename CharT>
-        static constexpr auto _to_switchable(const CharT* str, usize sz)
+        constexpr auto _to_switchable(const CharT* str, usize sz)
             -> switchable;
 
         /// @brief Packs a compile-time string literal token into a #switchable.
@@ -201,7 +202,7 @@ namespace hsd
         /// @param str Null-terminated string literal to pack.
         /// @return Packed representation of the token.
         template <typename CharT, usize N>
-        static constexpr auto _to_switchable(const CharT (&str)[N])
+        constexpr auto _to_switchable(const CharT (&str)[N])
             -> switchable;
 
         /// @brief Ensures a parsed tag is immediately followed by the tag
@@ -210,7 +211,7 @@ namespace hsd
         /// @param fmt Format literal being parsed.
         /// @param pos_current Index just past the tag that was parsed.
         template <typename CharT>
-        static constexpr void _check_following_fmt(
+        constexpr void _check_following_fmt(
             const CharT* fmt, usize pos_current
         );
 
@@ -223,7 +224,7 @@ namespace hsd
         /// @return The parsed color on success, or a `runtime_error` describing
         /// why the color could not be parsed (missing `=` or missing digits).
         template <typename CharT>
-        static constexpr auto _parse_color(
+        constexpr auto _parse_color(
             const CharT* color_fmt, usize& pos_current
         ) -> result<typename fmt_style<CharT>::fmt_color, runtime_error>;
 
@@ -237,12 +238,12 @@ namespace hsd
         /// describing why the precision could not be parsed (missing `=` or
         /// missing digits).
         template <typename CharT>
-        static constexpr auto _parse_precision(
+        constexpr auto _parse_precision(
             const CharT* prec_fmt, usize& pos_current
         ) -> result<usize, runtime_error>;
 
         template <typename CharT>
-        static constexpr void _add_hex_attr(const CharT* fmt_ptr, usize pos, usize& tag)
+        constexpr void _add_hex_attr(const CharT* fmt_ptr, usize pos, usize& tag)
         {
             using tag_type = fmt_common<CharT>;
 
@@ -260,7 +261,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_exp_attr(
+        constexpr void _add_exp_attr(
             const CharT* fmt_ptr, usize pos, usize& tag)
         {
             using tag_type = fmt_common<CharT>;
@@ -279,7 +280,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_ovr_attr(
+        constexpr void _add_ovr_attr(
             const CharT* fmt_ptr, usize pos, usize& tag)
         {
             using tag_type = fmt_common<CharT>;
@@ -294,7 +295,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_prec_attr(
+        constexpr void _add_prec_attr(
             const CharT* fmt_ptr, usize& pos, 
             usize& prec, usize& tag)
         {
@@ -320,7 +321,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_foreground_attr(
+        constexpr void _add_foreground_attr(
             const CharT* fmt_ptr, usize& pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -348,7 +349,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_background_attr(
+        constexpr void _add_background_attr(
             const CharT* fmt_ptr, usize& pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -376,7 +377,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_bold_attr(
+        constexpr void _add_bold_attr(
             const CharT* fmt_ptr, usize pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -394,7 +395,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_dim_attr(
+        constexpr void _add_dim_attr(
             const CharT* fmt_ptr, usize pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -412,7 +413,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_itlaic_attr(
+        constexpr void _add_itlaic_attr(
             const CharT* fmt_ptr, usize pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -430,7 +431,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_underline_attr(
+        constexpr void _add_underline_attr(
             const CharT* fmt_ptr, usize pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -448,7 +449,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_blink_attr(
+        constexpr void _add_blink_attr(
             const CharT* fmt_ptr, usize pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -466,7 +467,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_reverse_attr(
+        constexpr void _add_reverse_attr(
             const CharT* fmt_ptr, usize pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -484,7 +485,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_hidden_attr(
+        constexpr void _add_hidden_attr(
             const CharT* fmt_ptr, usize pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -502,7 +503,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr void _add_strikethrough_attr(
+        constexpr void _add_strikethrough_attr(
             const CharT* fmt_ptr, usize pos, 
             fmt_style<CharT>& style, usize& tag)
         {
@@ -548,7 +549,7 @@ namespace hsd
     /// describing each segment; on failure (an empty token immediately after
     /// `,`), a `result` holding a descriptive `runtime_error`.
     template <basic_string_literal fmt, usize N>
-    static constexpr auto parse_literal()
+    constexpr auto parse_literal()
     {
         using char_type = typename decltype(fmt)::char_type;
         using cstring_type = basic_cstring<char_type>;
@@ -695,14 +696,14 @@ namespace hsd
 
     namespace parse_lit_detail
     {
-        static constexpr void _check_duplicate_tag(
+        constexpr void _check_duplicate_tag(
             usize tag, usize duplicate)
         {
             if (tag & duplicate) hsd::panic("Duplicate tag");
         };
 
         template <typename CharT>
-        static constexpr auto _find(const CharT *str, CharT letter)
+        constexpr auto _find(const CharT *str, CharT letter)
         {
             const CharT *_start_ptr = str;
 
@@ -716,7 +717,7 @@ namespace hsd
         };
 
         template <typename CharT>
-        static constexpr auto _to_switchable(const CharT *str, usize sz)
+        constexpr auto _to_switchable(const CharT *str, usize sz)
             -> switchable
         {
             switchable _result = {};
@@ -731,14 +732,14 @@ namespace hsd
         };
 
         template <typename CharT, usize N>
-        static constexpr auto _to_switchable(const CharT (&str)[N])
+        constexpr auto _to_switchable(const CharT (&str)[N])
             -> switchable
         {
             return _to_switchable(str, N - 1);
         };
 
         template <typename CharT>
-        static constexpr void _check_following_fmt(
+        constexpr void _check_following_fmt(
             const CharT *fmt, usize pos_current)
         {
             if (fmt[pos_current] != '}' && fmt[pos_current] != ',')
@@ -748,7 +749,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr auto _parse_precision(
+        constexpr auto _parse_precision(
             const CharT* prec_fmt, usize& pos_current) 
             -> result<usize, runtime_error>
         {
@@ -781,7 +782,7 @@ namespace hsd
         }
 
         template <typename CharT>
-        static constexpr auto _parse_color(
+        constexpr auto _parse_color(
             const CharT *color_fmt, usize &pos_current)
             -> result<typename fmt_style<CharT>::fmt_color, runtime_error>
         {

@@ -10,6 +10,9 @@
 #include "Pair.hpp"
 #include "../Base/IntegerSequence.hpp"
 
+/// @brief The HackySTL library namespace.
+namespace hsd
+{
     /// @brief Matches types a tuple element can be built from with `T(args...)`.
     /// @details Brace initialization rejects reference element types, so the
     /// parenthesized form is used for them.
@@ -19,14 +22,12 @@
         T(hsd::forward<Args>(args)...);
     };
 
-namespace hsd
-{
     /// @brief Heterogeneous tuple with compile-time indexed access.
     template <typename... Args>
     class tuple;
 
     template <typename... Args>
-    static constexpr auto make_tuple(Args&&... args)
+    constexpr auto make_tuple(Args&&... args)
         -> tuple<decay_t<Args>...>;
 
     /// @brief Type equality helper for two tuple types.
@@ -443,7 +444,7 @@ namespace hsd
     /// @param args Values forwarded into the tuple.
     /// @return Tuple containing decayed copies or moves of `args`.
     template <typename... Args>
-    static constexpr auto make_tuple(Args&&... args)
+    constexpr auto make_tuple(Args&&... args)
         -> tuple<decay_t<Args>...>
     {
         return tuple<decay_t<Args>...>{hsd::forward<Args>(args)...};
@@ -453,7 +454,7 @@ namespace hsd
     /// @param args Objects referenced by the resulting tuple.
     /// @return Tuple containing non-owning references to `args`.
     template <typename... Args>
-    static constexpr auto tie(Args&... args)
+    constexpr auto tie(Args&... args)
         -> tuple<decay_t<Args>&...>
     {
         return tuple<decay_t<Args>&...>{args...};
@@ -466,7 +467,7 @@ namespace hsd
     /// @return Result of the member-function invocation.
     template < typename Func, typename T, typename... Args, usize... Is >
     requires (hsd::is_member_function_pointer<Func>::value)
-    static constexpr auto apply_impl(
+    constexpr auto apply_impl(
         Func&& func, T&& value, index_sequence<Is...>, const tuple<Args...>& args) 
     {
         if constexpr (is_pointer<T>::value)
@@ -486,7 +487,7 @@ namespace hsd
     /// @return Result of the member-function invocation.
     template < typename Func, typename T, typename... Args >
     requires (hsd::is_member_function_pointer<Func>::value)
-    static constexpr auto apply(Func&& func, T&& value, const tuple<Args...>& args)
+    constexpr auto apply(Func&& func, T&& value, const tuple<Args...>& args)
     {
         return apply_impl(
             hsd::forward<Func>(func), hsd::forward<T>(value), 
@@ -501,7 +502,7 @@ namespace hsd
     /// @return Result of the member-function invocation.
     template < typename Func, typename T, typename... Args, usize... Is >
     requires (hsd::is_member_function_pointer<Func>::value)
-    static constexpr auto apply_impl(
+    constexpr auto apply_impl(
         Func&& func, T& value, index_sequence<Is...>, const tuple<Args...>& args) 
     {
         if constexpr (is_pointer<T>::value)
@@ -521,7 +522,7 @@ namespace hsd
     /// @return Result of the member-function invocation.
     template < typename Func, typename T, typename... Args >
     requires (hsd::is_member_function_pointer<Func>::value)
-    static constexpr auto apply(Func&& func, T& value, const tuple<Args...>& args)
+    constexpr auto apply(Func&& func, T& value, const tuple<Args...>& args)
     {
         return apply_impl(
             hsd::forward<Func>(func), value, make_index_sequence<sizeof...(Args)>{}, args
@@ -534,7 +535,7 @@ namespace hsd
     /// @return Result of the callable invocation.
     template < typename Func, typename... Args, usize... Is >
     requires (!hsd::is_member_function_pointer<Func>::value)
-    static constexpr auto apply_impl(
+    constexpr auto apply_impl(
         Func&& func, index_sequence<Is...>, const tuple<Args...>& args) 
     {
         return func(args.template get<Is>()...);
@@ -546,7 +547,7 @@ namespace hsd
     /// @return Result of the callable invocation.
     template < typename Func, typename... Args >
     requires (!hsd::is_member_function_pointer<Func>::value)
-    static constexpr auto apply(Func&& func, const tuple<Args...>& args)
+    constexpr auto apply(Func&& func, const tuple<Args...>& args)
     {
         return apply_impl(
             hsd::forward<Func>(func), make_index_sequence<sizeof...(Args)>{}, args

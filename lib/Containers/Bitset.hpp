@@ -8,6 +8,7 @@
 #include "StackArray.hpp"
 #include "../Serialize/_PrinterImpl.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Compile-time-width bitset with checked indexed access.
@@ -45,16 +46,6 @@ namespace hsd
         friend class bitset;
 
     private:
-        /// @brief Error returned for a checked access outside the bit width.
-        struct bad_access
-        {
-            /// @brief Returns the diagnostic for an invalid bit index.
-            /// @return A stable diagnostic string.
-            constexpr const char* pretty_error() const
-            {
-                return "Tried to access an element out of bounds";
-            }
-        };
 
         /// @brief Proxy that maps one logical bit to its packed storage word.
         /// @tparam Val Mutable or const packed word type.
@@ -199,13 +190,13 @@ namespace hsd
 
         /// @brief Reads one bit with bounds checking.
         /// @param index Logical bit index.
-        /// @return Bit value, or `bad_access` when `index >= N`.
+        /// @return Bit value, or `runtime_error` when `index >= N`.
         constexpr auto test(usize index) const
-            -> result<bool, bad_access>
+            -> result<bool, runtime_error>
         {
             if (index >= N)
             {
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
             }
 
             return static_cast<bool>(bit_ref<const internal_type>{_arr.data(), _arr.size(), index});
@@ -330,13 +321,13 @@ namespace hsd
         /// @brief Sets or clears one bit with bounds checking.
         /// @param index Logical bit index.
         /// @param value New bit value.
-        /// @return Reference to this bitset, or `bad_access` when out of range.
+        /// @return Reference to this bitset, or `runtime_error` when out of range.
         constexpr auto set(usize index, bool value = true)
-            -> result<reference<bitset>, bad_access>
+            -> result<reference<bitset>, runtime_error>
         {
             if (index >= N)
             {
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
             }
 
             (*this)[index] = value;
@@ -605,7 +596,7 @@ namespace hsd
     /// @details Only accepts a tag that `integral_tag_ok` allows: none, or hexadecimal.
     template <format_output fmt, typename CharT, usize N>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && integral_tag_ok<fmt>())
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const bitset<N>& val)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const bitset<N>& val)
     {
         using FmtType = decltype(fmt);
 

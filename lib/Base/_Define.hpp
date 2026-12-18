@@ -50,6 +50,18 @@
     #define HSD_FUNCTION_NAME __builtin_FUNCTION()
 #endif
 
+///
+/// @brief Attribute that lets an empty member take no storage. MSVC needs its own spelling,
+/// and other compilers get nothing, so the member just takes its normal space.
+///
+#if defined(HSD_COMPILER_MSVC)
+    #define HSD_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
+#elif defined(HSD_COMPILER_GCC) || defined(HSD_COMPILER_CLANG)
+    #define HSD_NO_UNIQUE_ADDRESS [[no_unique_address]]
+#else
+    #define HSD_NO_UNIQUE_ADDRESS
+#endif
+
 
 #if defined(_WIN64) || defined(_WIN32) || defined(__WINDOWS__)
     ///

@@ -17,7 +17,7 @@ struct point
 
 // Tries each type the bag is expected to hold and prints a description.
 // holds_type compares the exact stored type, so "text" below must be a hsd::string.
-static void describe(const hsd::any& item)
+static void describe(const hsd::any<>& item)
 {
     if (const auto* number = item.cast_if<hsd::i32>())
     {
@@ -47,13 +47,13 @@ static void describe(const hsd::any& item)
 
 int main()
 {
-    hsd::vector<hsd::any> bag;
-    bag.push_back(hsd::any{10});
-    bag.push_back(hsd::any{3.14159});
-    bag.push_back(hsd::any{hsd::string{"hello"}});
-    bag.push_back(hsd::any{point{3, -4}});
-    bag.push_back(hsd::any{});
-    bag.push_back(hsd::any{'c'}); // a char is not one of the handled types
+    hsd::vector<hsd::any<>> bag;
+    bag.push_back(hsd::any<>{10});
+    bag.push_back(hsd::any<>{3.14159});
+    bag.push_back(hsd::any<>{hsd::string{"hello"}});
+    bag.push_back(hsd::any<>{point{3, -4}});
+    bag.push_back(hsd::any<>{});
+    bag.push_back(hsd::any<>{'c'}); // a char is not one of the handled types
 
     for (hsd::usize index = 0; index < bag.size(); ++index)
     {

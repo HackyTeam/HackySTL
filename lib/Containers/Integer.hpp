@@ -5,6 +5,7 @@
 
 #include "Bitset.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     template <usize N>
@@ -12,16 +13,6 @@ namespace hsd
     class integer : public bitset<N>
     {
     private:
-        /// @brief Error returned by `divide_with_reminder` for a zero divisor.
-        struct division_error
-        {
-            /// @brief Gets a human-readable description of this error.
-            /// @return A stable diagnostic string.
-            constexpr const char* pretty_error() const
-            {
-                return "Tried to divide by 0";
-            }
-        };
 
         /// @brief Quotient/remainder pair produced by `divide_with_reminder`.
         struct division_result
@@ -394,14 +385,14 @@ namespace hsd
 
         /// @brief Performs bitwise long division, computing quotient and remainder.
         /// @param rhs - Divisor.
-        /// @return The quotient/remainder pair, or `division_error` when
+        /// @return The quotient/remainder pair, or `runtime_error` when
         /// `rhs` is zero.
         constexpr auto divide_with_reminder(const integer& rhs) const
-            -> result<division_result, division_error>
+            -> result<division_result, runtime_error>
         {
             if (rhs.none() == true)
             {
-                return division_error{};
+                return runtime_error{"Tried to divide by 0"};
             }
 
             division_result _result{};
@@ -566,7 +557,7 @@ namespace hsd
     /// @details Only accepts a tag that `integral_tag_ok` allows: none, or hexadecimal.
     template <format_output fmt, typename CharT, usize N>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && integral_tag_ok<fmt>())
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const integer<N>& val)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const integer<N>& val)
     {
         using FmtType = decltype(fmt);
 

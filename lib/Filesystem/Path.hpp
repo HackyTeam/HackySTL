@@ -29,6 +29,7 @@
 #define CONCAT_PATH(path, file)\
     path PATH_SEPARATOR_STR file
     
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace filesystem

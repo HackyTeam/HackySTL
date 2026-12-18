@@ -21,7 +21,7 @@ namespace hsd
     /// @return A compile time string with the foreground color escape sequence.
     ///
     template <typename CharT, fmt_style<CharT> info>
-    static consteval auto get_foreground_attr()
+    inline consteval auto get_foreground_attr()
     {
         static_assert(
             is_same<CharT, wchar>::value || 
@@ -61,7 +61,7 @@ namespace hsd
     /// @return A compile time string with the background color escape sequence.
     ///
     template <typename CharT, fmt_style<CharT> info>
-    static consteval auto get_background_attr()
+    inline consteval auto get_background_attr()
     {
         static_assert(
             is_same<CharT, wchar>::value || 
@@ -102,7 +102,7 @@ namespace hsd
     /// @return A compile time string with the reset escape sequence.
     ///
     template <typename CharT, fmt_style<CharT> info>
-    static consteval auto get_reset_attr()
+    inline consteval auto get_reset_attr()
     {
         static_assert(
             is_same<CharT, wchar>::value || 
@@ -129,7 +129,7 @@ namespace hsd
     /// @return A compile time string with the style value.
     ///
     template <typename CharT, usize tag, fmt_style<CharT> info>
-    static consteval auto get_style_attr_impl()
+    inline consteval auto get_style_attr_impl()
     {
         static_assert(
             is_same<CharT, wchar>::value || 
@@ -191,7 +191,7 @@ namespace hsd
     /// @return A compile time string with the format attribute escape sequence.
     ///
     template <typename CharT, fmt_style<CharT> info>
-    static consteval auto get_format_style_attr()
+    inline consteval auto get_format_style_attr()
     {
         static_assert(
             is_same<CharT, wchar>::value || 

@@ -14,6 +14,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace type_detail

@@ -8,6 +8,7 @@
 #include "Allocator.hpp"
 #include "../Containers/StackArray.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {	
     template <typename CharT>

@@ -218,12 +218,14 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/Tests/*.cpp"
     )
 
-    # This file supplies symbols to defaultarg.cpp and is not an executable by
-    # itself. It is added to that test explicitly below.
+    # These files supply symbols to one test each and are not executables by
+    # themselves. Each is added to its test explicitly below.
     list(
         REMOVE_ITEM
         HACKYSTL_TEST_SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/Tests/DefaultArg/extern_impl.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Tests/VarTuple/VarTupleCrossTuSupport.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Tests/Any/AnyCrossTuSupport.cpp"
     )
 
     foreach(test_source IN LISTS HACKYSTL_TEST_SOURCES)
@@ -241,6 +243,16 @@ if(BUILD_TESTING)
             list(
                 APPEND test_sources
                 "${CMAKE_CURRENT_SOURCE_DIR}/Tests/DefaultArg/extern_impl.cpp"
+            )
+        elseif(relative_test_source STREQUAL "VarTuple/VarTupleCrossTuTest.cpp")
+            list(
+                APPEND test_sources
+                "${CMAKE_CURRENT_SOURCE_DIR}/Tests/VarTuple/VarTupleCrossTuSupport.cpp"
+            )
+        elseif(relative_test_source STREQUAL "Any/AnyCrossTuTest.cpp")
+            list(
+                APPEND test_sources
+                "${CMAKE_CURRENT_SOURCE_DIR}/Tests/Any/AnyCrossTuSupport.cpp"
             )
         endif()
 

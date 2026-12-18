@@ -36,6 +36,7 @@ static_assert(hsd::IsSame<int, int> && !hsd::IsSame<int, unsigned>);
 static_assert(hsd::IsPointer<int*> && !hsd::IsPointer<int>);
 static_assert(hsd::IsClass<point> && !hsd::IsClass<int> && !hsd::IsClass<int*>);
 static_assert(hsd::IsChar<char> && hsd::IsChar<hsd::wchar> && hsd::IsChar<hsd::char16>);
+static_assert(hsd::IsChar<hsd::char8> && hsd::CharacterType<hsd::char8>);
 static_assert(!hsd::IsChar<int>);
 
 static_assert(hsd::NumericType<float> && hsd::IntegralType<int> && hsd::FloatingPointType<float>);

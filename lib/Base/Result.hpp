@@ -18,6 +18,7 @@
 #include <unistd.h>
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace result_detail
@@ -25,7 +26,7 @@ namespace hsd
         /// @brief Counts the characters before the terminating zero.
         /// @param text Null-terminated text.
         /// @return Number of characters in `text`.
-        static consteval usize text_length(const char* text)
+        inline consteval usize text_length(const char* text)
         {
             usize _length = 0;
 
@@ -42,7 +43,7 @@ namespace hsd
         /// @param pos Position in `text` where the match must start.
         /// @param prefix Null-terminated text to match.
         /// @return True when every character of `prefix` matches.
-        static consteval bool matches_at(const char* text, usize pos, const char* prefix)
+        inline consteval bool matches_at(const char* text, usize pos, const char* prefix)
         {
             for (usize _index = 0; prefix[_index] != '\0'; ++_index)
             {
@@ -60,7 +61,7 @@ namespace hsd
         /// starts after the first `= ` inside the first `[`, and ends before the final `]`.
         /// @param signature Pretty function name of a `get_type` instance.
         /// @return Pointer into `signature` and the length of the name.
-        static consteval pair<const char*, i32> bracket_name(const char* signature)
+        inline consteval pair<const char*, i32> bracket_name(const char* signature)
         {
             const usize _size = text_length(signature);
             usize _begin = 0;
@@ -86,7 +87,7 @@ namespace hsd
         /// `get_type<` and the last `>` of the signature.
         /// @param signature Function signature of a `get_type` instance.
         /// @return Pointer into `signature` and the length of the name.
-        static consteval pair<const char*, i32> angle_name(const char* signature)
+        inline consteval pair<const char*, i32> angle_name(const char* signature)
         {
             const usize _size = text_length(signature);
             const usize _marker_size = text_length("get_type<");
@@ -112,7 +113,7 @@ namespace hsd
         template <typename T>
         /// @brief Extracts a readable name of `T` from the compiler's signature for this function.
         /// @return Pointer and length of the extracted type name.
-        static consteval pair<const char*, i32> get_type()
+        inline consteval pair<const char*, i32> get_type()
         {
             #if defined(HSD_COMPILER_MSVC)
             return angle_name(__FUNCSIG__);
@@ -127,7 +128,7 @@ namespace hsd
         /// stops quietly, because the caller aborts right after.
         /// @param text Bytes to write.
         /// @param size Number of bytes in `text`.
-        static inline void write_error_bytes(const char* text, usize size)
+        inline void write_error_bytes(const char* text, usize size)
         {
             while (size > 0)
             {
@@ -150,7 +151,7 @@ namespace hsd
 
         /// @brief Writes a null-terminated string to the standard error descriptor.
         /// @param text Text to write; a null pointer writes nothing.
-        static inline void write_error_piece(const char* text)
+        inline void write_error_piece(const char* text)
         {
             if (text != nullptr)
             {
@@ -162,14 +163,14 @@ namespace hsd
         /// @details Stops at the first zero byte, as the `%s` conversion did before.
         /// @param text Null-terminated text of any character type.
         template <typename CharT>
-        static inline void write_error_piece(const CharT* text)
+        inline void write_error_piece(const CharT* text)
         {
             write_error_piece(reinterpret_cast<const char*>(text));
         }
 
         /// @brief Writes an unsigned decimal number to the standard error descriptor.
         /// @param value Number to write.
-        static inline void write_error_piece(u64 value)
+        inline void write_error_piece(u64 value)
         {
             // A u64 has at most 20 decimal digits.
             char _digits[20]{};
@@ -187,7 +188,7 @@ namespace hsd
         /// @brief Writes each piece, in order, to the standard error descriptor.
         /// @param pieces Null-terminated strings and unsigned integers.
         template <typename... Pieces>
-        static inline void write_error(const Pieces&... pieces)
+        inline void write_error(const Pieces&... pieces)
         {
             (write_error_piece(pieces), ...);
         }
@@ -196,7 +197,7 @@ namespace hsd
     /// @brief Prints a source-aware diagnostic and terminates the process.
     /// @param message Human-readable failure description.
     /// @param loc Call-site source location attached to the diagnostic.
-    [[noreturn]] static inline void panic(
+    [[noreturn]] inline void panic(
         const char* message, source_location loc = source_location::current())
     {
         result_detail::write_error(
@@ -213,7 +214,7 @@ namespace hsd
     /// @tparam Err Actual error type.
     /// @param loc Call-site source location attached to the diagnostic.
     template <typename Ok, typename Err>
-    [[noreturn]] static inline void panic_type_err(
+    [[noreturn]] inline void panic_type_err(
         source_location loc = source_location::current())
     {
         constexpr auto _ok_type = result_detail::get_type<Ok>();
@@ -234,7 +235,7 @@ namespace hsd
 
     /// @brief Terminates with the standard unimplemented-operation diagnostic.
     /// @param loc Call-site source location attached to the diagnostic.
-    [[noreturn]] static inline void unimplemented(
+    [[noreturn]] inline void unimplemented(
         source_location loc = source_location::current())
     {
         panic("This funcion is unimplemented", hsd::move(loc));

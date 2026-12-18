@@ -9,6 +9,7 @@
 #include "../Base/Result.hpp"
 #include "SharedPtr.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     template <typename> class function;
@@ -20,18 +21,6 @@ namespace hsd
             !is_same<remove_cvref_t<Func>, function<Res(Args...)>>::value && 
             InvocableRet<Res, Func, Args...>
         );
-
-        /// @brief Error returned when an empty function is invoked.
-        /// @brief Error returned when a function wrapper has no callable target.
-        struct bad_function
-        {
-            /// @brief Returns the diagnostic used for empty invocation.
-            /// @return A stable diagnostic string.
-            const char* pretty_error() const
-            {
-                return "Tried to invoke a bad function";
-            }
-        };
 
         template <typename T>
         /// @brief Maps reference results to the project's non-owning reference type.
@@ -315,33 +304,33 @@ namespace hsd
             return _func_ref.get().is_initilized() || _func_impl.get() != nullptr;
         }
 
-        /// @brief Invokes a non-void target and returns its result or bad_function.
+        /// @brief Invokes a non-void target and returns its result or runtime_error.
         /// @param args Arguments forwarded to the callable target.
-        /// @return The callable result, or `bad_function` when empty.
+        /// @return The callable result, or `runtime_error` when empty.
         inline auto operator()(Args... args) 
             -> result<
                 func_detail::store_ref_t<ResultType>, 
-                func_detail::bad_function >
+                runtime_error >
         requires (!is_void<ResultType>::value)
         {
             if (static_cast<bool>(*this) == false)
             {
-                return func_detail::bad_function{};
+                return runtime_error{"Tried to invoke a bad function"};
             }
 
             return {_func_ref.get().operator()(hsd::forward<Args>(args)...)};
         }
 
-        /// @brief Invokes a void target and returns success or bad_function.
+        /// @brief Invokes a void target and returns success or runtime_error.
         /// @param args Arguments forwarded to the callable target.
-        /// @return Empty success, or `bad_function` when empty.
+        /// @return Empty success, or `runtime_error` when empty.
         inline auto operator()(Args... args) 
-            -> option_err<func_detail::bad_function>
+            -> option_err<runtime_error>
         requires (is_void<ResultType>::value)
         {
             if (static_cast<bool>(*this) == false)
             {
-                return func_detail::bad_function{};
+                return runtime_error{"Tried to invoke a bad function"};
             }
 
             _func_ref.get().operator()(hsd::forward<Args>(args)...);
@@ -350,16 +339,16 @@ namespace hsd
 
         /// @brief Const invocation of a non-void target.
         /// @param args Arguments forwarded to the callable target.
-        /// @return The callable result, or `bad_function` when empty.
+        /// @return The callable result, or `runtime_error` when empty.
         inline auto operator()(Args... args) const
             -> result<
                 func_detail::store_ref_t<ResultType>, 
-                func_detail::bad_function >
+                runtime_error >
         requires (!is_void<ResultType>::value)
         {
             if (static_cast<bool>(*this) == false)
             {
-                return func_detail::bad_function{};
+                return runtime_error{"Tried to invoke a bad function"};
             }
 
             return {_func_ref.get().operator()(hsd::forward<Args>(args)...)};
@@ -367,14 +356,14 @@ namespace hsd
 
         /// @brief Const invocation of a void target.
         /// @param args Arguments forwarded to the callable target.
-        /// @return Empty success, or `bad_function` when empty.
+        /// @return Empty success, or `runtime_error` when empty.
         inline auto operator()(Args... args) const
-            -> option_err<func_detail::bad_function>
+            -> option_err<runtime_error>
         requires (is_void<ResultType>::value)
         {
             if (static_cast<bool>(*this) == false)
             {
-                return func_detail::bad_function{};
+                return runtime_error{"Tried to invoke a bad function"};
             }
 
             _func_ref.get().operator()(hsd::forward<Args>(args)...);
@@ -468,7 +457,7 @@ namespace hsd
     ///         project result values when necessary.
     template < typename Func, typename T, typename... Args >
     requires (hsd::is_member_function_pointer<Func>::value)
-    static inline auto bind(Func func, T&& value, Args&&... args)
+    inline auto bind(Func func, T&& value, Args&&... args)
     {
         return [=, value{hsd::move(value)}]() mutable {
             if constexpr (requires {value.*(func(declval<Args>()...)).unwrap();})
@@ -503,7 +492,7 @@ namespace hsd
     /// @return A callable adapter for the bound member invocation.
     template < typename Func, typename T, typename... Args >
     requires (hsd::is_member_function_pointer<Func>::value)
-    static inline auto bind(Func func, T&& value, hsd::tuple<Args...>&& args)
+    inline auto bind(Func func, T&& value, hsd::tuple<Args...>&& args)
     {
         return [=, value{hsd::move(value)}]() mutable {
             return [&]<usize... Ints>(hsd::index_sequence<Ints...>)
@@ -549,7 +538,7 @@ namespace hsd
     /// @return A callable adapter that retains the caller's object reference.
     template < typename Func, typename T, typename... Args >
     requires (hsd::is_member_function_pointer<Func>::value)
-    static inline auto bind(Func func, T& value, Args&&... args)
+    inline auto bind(Func func, T& value, Args&&... args)
     {
         return [=, &value]{
             if constexpr (requires {value.*(func(declval<Args>()...)).unwrap();})
@@ -584,7 +573,7 @@ namespace hsd
     /// @return A callable adapter for the bound member invocation.
     template < typename Func, typename T, typename... Args >
     requires (hsd::is_member_function_pointer<Func>::value)
-    static inline auto bind(Func func, T& value, hsd::tuple<Args...>&& args)
+    inline auto bind(Func func, T& value, hsd::tuple<Args...>&& args)
     {
         return [=, &value]{
             return [&]<usize... Ints>(hsd::index_sequence<Ints...>)
@@ -629,7 +618,7 @@ namespace hsd
     /// @return A callable adapter that unwraps project result values when needed.
     template < typename Func, typename... Args >
     requires (!hsd::is_member_function_pointer<Func>::value)
-    static inline auto bind(Func func, Args&&... args)
+    inline auto bind(Func func, Args&&... args)
     {
         return [=]{
             if constexpr (requires {func(declval<Args>()...).unwrap();})
@@ -649,7 +638,7 @@ namespace hsd
     /// @return A callable adapter for the bound call.
     template < typename Func, typename... Args >
     requires (!hsd::is_member_function_pointer<Func>::value)
-    static inline auto bind(Func func, hsd::tuple<Args...>&& args)
+    inline auto bind(Func func, hsd::tuple<Args...>&& args)
     {
         return [=]{
             return [&]<usize... Ints>(hsd::index_sequence<Ints...>)

@@ -9,6 +9,7 @@
 #include "_ToStringBase.hpp"
 #include "_ToStringFloating.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Implementation details backing the public `to_pseudo_string*` functions.
@@ -19,7 +20,7 @@ namespace hsd
         /// @param buf Destination buffer supporting `push(CharT)`; filled back-to-front.
         /// @param val Integral value to convert; a leading `-` is appended for negatives.
         template <typename CharT = char>
-        static constexpr void to_pseudo_string_int_impl(auto& buf, IsIntegral auto val)
+        constexpr void to_pseudo_string_int_impl(auto& buf, IsIntegral auto val)
         {
             const bool _negative = val < 0;
 
@@ -43,7 +44,7 @@ namespace hsd
         /// @param buf Destination buffer supporting `push(CharT)`; filled back-to-front.
         /// @param val Integral value to convert; treated as unsigned (no sign digit emitted).
         template <typename CharT = char>
-        static constexpr void to_pseudo_string_hex_int_impl(auto& buf, IsIntegral auto val)
+        constexpr void to_pseudo_string_hex_int_impl(auto& buf, IsIntegral auto val)
         {
             add_unsigned_t<decltype(val)> _copy = val;
             constexpr const CharT _hex_table[16] = {
@@ -69,7 +70,7 @@ namespace hsd
     /// @return A fixed-capacity buffer holding the decimal digits (and leading
     /// `-` for negative values), sized for the widest supported integer type.
     template <typename CharT = char>
-    static constexpr auto to_pseudo_string(IsIntegral auto val)
+    constexpr auto to_pseudo_string(IsIntegral auto val)
     {
         to_string_detail::to_string_value_rev<CharT, 41> _string = {};
         to_string_detail::to_pseudo_string_int_impl<CharT>(_string, val);
@@ -82,7 +83,7 @@ namespace hsd
     /// @param val Integral value to convert; treated as unsigned.
     /// @return A fixed-capacity buffer holding `"0x"` followed by the hex digits.
     template <typename CharT = char>
-    static constexpr auto to_pseudo_string_hex(IsIntegral auto val)
+    constexpr auto to_pseudo_string_hex(IsIntegral auto val)
     {
         to_string_detail::to_string_value_rev<CharT, 35> _string = {};
         to_string_detail::to_pseudo_string_hex_int_impl(_string, val);
@@ -103,7 +104,7 @@ namespace hsd
     /// @details The value is rounded to nearest with ties to even, matching `%.*f`.
     /// The point is omitted when `DecPrecision` is zero.
     template <typename CharT = char, usize DecPrecision = 6>
-    static constexpr auto to_pseudo_string(IsFloat auto val)
+    constexpr auto to_pseudo_string(IsFloat auto val)
     {
         using FpType = decltype(val);
         const bool _neg = val < 0.;
@@ -151,7 +152,7 @@ namespace hsd
     /// exponent, as `%a` does. Both cases come from `decompose_binary`, so the output
     /// is identical in constant evaluation and at run time.
     template <typename CharT = char>
-    static constexpr auto to_pseudo_string_hex(IsFloat auto val)
+    constexpr auto to_pseudo_string_hex(IsFloat auto val)
     {
         using FpType = decltype(val);
 
@@ -252,7 +253,7 @@ namespace hsd
     /// sign) for non-finite input.
     /// @details The mantissa is rounded to nearest with ties to even, matching `%.*e`.
     template <typename CharT = char, usize DecPrecision = 6>
-    static constexpr auto to_pseudo_string_exp(IsFloat auto val)
+    constexpr auto to_pseudo_string_exp(IsFloat auto val)
     {
         const bool _neg_num = val < 0.;
         val = _neg_num ? -val : val;

@@ -8,22 +8,11 @@
 #include "../Base/Allocator.hpp"
 #include "../Wrappers/Reference.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace harray_detail
     {
-        ///
-        /// @brief Error reported by `heap_array::at` for an out-of-bounds index.
-        ///
-        struct bad_access
-        {
-            /// @brief Gets a human-readable description of this error.
-            /// @return A stable diagnostic string.
-            const char* pretty_error() const
-            {
-                return "Tried to access elements out of bounds";
-            }
-        };
         
     } // namespace harray_detail
 
@@ -294,14 +283,14 @@ namespace hsd
         /// @brief Accesses the element at `index` with bounds checking.
         ///
         /// @param index - Zero-based element index.
-        /// @return A reference wrapper to the element, or `bad_access` when
+        /// @return A reference wrapper to the element, or `runtime_error` when
         /// `index >= N`.
         ///
         inline auto at(usize index) 
-            -> result<reference<T>, harray_detail::bad_access>
+            -> result<reference<T>, runtime_error>
         {
             if (index >= N)
-                return harray_detail::bad_access{};
+                return runtime_error{"Tried to access elements out of bounds"};
 
             return {_array[index]};
         }
@@ -310,14 +299,14 @@ namespace hsd
         /// @brief const-qualified overload of `at`.
         ///
         /// @param index - Zero-based element index.
-        /// @return A reference wrapper to the element, or `bad_access` when
+        /// @return A reference wrapper to the element, or `runtime_error` when
         /// `index >= N`.
         ///
         inline auto at(usize index) const 
-            -> result<reference<const T>, harray_detail::bad_access>
+            -> result<reference<const T>, runtime_error>
         {
             if (index >= N)
-                return harray_detail::bad_access{};
+                return runtime_error{"Tried to access elements out of bounds"};
 
             return {_array[index]};
         }

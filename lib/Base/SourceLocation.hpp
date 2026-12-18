@@ -7,6 +7,7 @@
 
 #include "Types.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     ///

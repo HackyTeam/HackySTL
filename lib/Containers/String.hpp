@@ -12,6 +12,7 @@
 #include "../Base/Unicode.hpp"
 #include "../Base/ReverseIterator.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     template < typename CharT, typename Allocator = allocator >
@@ -528,24 +529,24 @@ namespace hsd
 
         /// @brief Returns a checked mutable character reference.
         /// @param index Zero-based character position.
-        /// @return Reference wrapper for the character, or `bad_access` when `index` is out of bounds.
+        /// @return Reference wrapper for the character, or `runtime_error` when `index` is out of bounds.
         constexpr auto at(usize index)
-            -> result<reference<CharT>, bad_access>
+            -> result<reference<CharT>, runtime_error>
         {
             if(index >= _size)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             return {_data[index]};
         }
 
         /// @brief Returns a checked const character reference.
         /// @param index Zero-based character position.
-        /// @return Reference wrapper for the character, or `bad_access` when `index` is out of bounds.
+        /// @return Reference wrapper for the character, or `runtime_error` when `index` is out of bounds.
         constexpr auto at(usize index) const
-            -> result<reference<const CharT>, bad_access>
+            -> result<reference<const CharT>, runtime_error>
         {
             if(index >= _size)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             return {_data[index]};
         }
@@ -806,30 +807,30 @@ namespace hsd
         /// @brief Copies a bounded logical substring into a new string.
         /// @param from Starting logical character position.
         /// @param length Number of characters to copy.
-        /// @return New string with the requested substring, or `bad_access` when the range exceeds the string.
+        /// @return New string with the requested substring, or `runtime_error` when the range exceeds the string.
         constexpr auto sub_string(usize from, usize length)
-            -> result<basic_string, bad_access>
+            -> result<basic_string, runtime_error>
         {
             if (from > _size || (from + length) > _size)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             return basic_string{_data + from, length + 1};
         }
 
         /// @brief Copies the logical suffix beginning at `from`.
         /// @param from Starting logical character position.
-        /// @return New string with the requested suffix, or `bad_access` when `from` exceeds the string.
+        /// @return New string with the requested suffix, or `runtime_error` when `from` exceeds the string.
         constexpr auto sub_string(usize from)
-            -> result<basic_string, bad_access>
+            -> result<basic_string, runtime_error>
         {
             return sub_string(from, length() - from);
         }
 
         /// @brief Erases one character and returns the following iterator.
         /// @param pos Iterator to the character to erase.
-        /// @return Iterator following the erased character, or `bad_access` when `pos` is out of range.
+        /// @return Iterator following the erased character, or `runtime_error` when `pos` is out of range.
         constexpr auto erase(const_iterator pos)
-            -> result<iterator, bad_access>
+            -> result<iterator, runtime_error>
         {
             return erase_for(pos, pos + 1);
         }
@@ -837,12 +838,12 @@ namespace hsd
         /// @brief Erases the half-open character range `[from, to)`.
         /// @param from First iterator in the erased range.
         /// @param to Iterator one past the erased range.
-        /// @return Iterator after the erased range, or `bad_access`.
+        /// @return Iterator after the erased range, or `runtime_error`.
         constexpr auto erase_for(const_iterator from, const_iterator to)
-            -> result<iterator, bad_access>
+            -> result<iterator, runtime_error>
         {
             if (from < begin() || from > end() || to < begin() || to > end() || from > to)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             usize _current_pos = static_cast<usize>(from - begin());
             usize _last_pos = static_cast<usize>(to - begin());
@@ -1150,7 +1151,7 @@ namespace hsd
     /// @param to Destination owning string.
     /// @return Empty success.
     template <typename CharT>
-    static constexpr option_err<runtime_error> _parse_from(
+    constexpr option_err<runtime_error> _parse_from(
         const basic_string_view<CharT>& from, basic_string<CharT>& to)
     {
         to = from;
@@ -1164,7 +1165,7 @@ namespace hsd
     /// @return Empty success or the Unicode conversion error.
     template <typename CharT, CharacterType T>
     requires (!IsSame<CharT, T>)
-    static constexpr option_err<runtime_error> _parse_from(
+    constexpr option_err<runtime_error> _parse_from(
         const basic_string_view<CharT>& from, basic_string<T>& to)
     {
         auto _len = unicode::length<T, CharT>(from.data(), from.size()) + 1;
@@ -1188,7 +1189,7 @@ namespace hsd
     /// @details Only accepts a format with no presentation tag, since text has no numeric form.
     template <format_output fmt, typename CharT, CharacterType T>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && fmt.tag == decltype(fmt)::none)
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const basic_string<T>& val)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const basic_string<T>& val)
     {
         // The style escape before the value and the reset escape after it need room,
         // and the terminator after the value needs one position more than its characters.
@@ -1554,24 +1555,24 @@ namespace hsd
 
         /// @brief Returns a checked mutable character reference.
         /// @param index Zero-based character index.
-        /// @return Mutable reference result or `bad_access`.
+        /// @return Mutable reference result or `runtime_error`.
         constexpr auto at(usize index)
-            -> result<reference<CharT>, bad_access>
+            -> result<reference<CharT>, runtime_error>
         {
             if(index >= _size)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             return {_data[index]};
         }
 
         /// @brief Returns a checked const character reference.
         /// @param index Zero-based character index.
-        /// @return Const reference result or `bad_access`.
+        /// @return Const reference result or `runtime_error`.
         constexpr auto at(usize index) const
-            -> result<reference<const CharT>, bad_access>
+            -> result<reference<const CharT>, runtime_error>
         {
             if(index >= _size)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             return {_data[index]};
         }
@@ -1839,9 +1840,9 @@ namespace hsd
 
         /// @brief Erases one character and returns the following iterator.
         /// @param pos Iterator identifying the erased character.
-        /// @return Iterator after the erased character, or `bad_access`.
+        /// @return Iterator after the erased character, or `runtime_error`.
         constexpr auto erase(const_iterator pos)
-            -> result<iterator, bad_access>
+            -> result<iterator, runtime_error>
         {
             return erase_for(pos, pos + 1);
         }
@@ -1849,12 +1850,12 @@ namespace hsd
         /// @brief Erases the half-open character range `[from, to)`, shifting trailing characters left.
         /// @param from First iterator in the erased range.
         /// @param to Iterator one past the erased range.
-        /// @return Iterator after the erased range, or `bad_access`.
+        /// @return Iterator after the erased range, or `runtime_error`.
         constexpr auto erase_for(const_iterator from, const_iterator to)
-            -> result<iterator, bad_access>
+            -> result<iterator, runtime_error>
         {
             if (from < begin() || from > end() || to < begin() || to > end() || from > to)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             usize _current_pos = static_cast<usize>(from - begin());
             usize _last_pos = static_cast<usize>(to - begin());
@@ -2044,7 +2045,7 @@ namespace hsd
     /// @return Number of characters written, or a formatting/conversion error.
     template <format_output fmt, typename CharT, CharacterType T, usize N>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && fmt.tag == decltype(fmt)::none)
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const static_basic_string<T, N>& val)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const static_basic_string<T, N>& val)
     {
         // The style escape before the value and the reset escape after it need room,
         // and the terminator after the value needs one position more than its characters.
@@ -2078,7 +2079,7 @@ namespace hsd
     /// @param val Value formatted by the project pseudo-string converter.
     /// @return Owning narrow string.
     template <typename T>
-    static constexpr auto to_string(T val)
+    constexpr auto to_string(T val)
     {
         const auto _res = to_pseudo_string<char>(val);
         return basic_string<char>{_res.data(), _res.size() + 1};
@@ -2087,7 +2088,7 @@ namespace hsd
     /// @brief Returns an existing narrow string without copying.
     /// @param val Existing string.
     /// @return Reference to `val`.
-    static constexpr auto& to_string(basic_string<char>& val)
+    constexpr auto& to_string(basic_string<char>& val)
     {
         return val;
     }
@@ -2096,7 +2097,7 @@ namespace hsd
     /// @param val Value formatted by the project pseudo-string converter.
     /// @return Owning wide string.
     template <typename T>
-    static constexpr auto to_wstring(T val)
+    constexpr auto to_wstring(T val)
     {
         const auto _res = to_pseudo_string<wchar>(val);
         return basic_string<wchar>{_res.data(), _res.size() + 1};
@@ -2105,7 +2106,7 @@ namespace hsd
     /// @brief Returns an existing wide string without copying.
     /// @param val Existing string.
     /// @return Reference to `val`.
-    static constexpr auto& to_wstring(basic_string<wchar>& val)
+    constexpr auto& to_wstring(basic_string<wchar>& val)
     {
         return val;
     }
@@ -2114,7 +2115,7 @@ namespace hsd
     /// @param val Value formatted by the project pseudo-string converter.
     /// @return Owning UTF-8 string.
     template <typename T>
-    static constexpr auto to_u8string(T val)
+    constexpr auto to_u8string(T val)
     {
         const auto _res = to_pseudo_string<char8>(val);
         return basic_string<char8>{_res.data(), _res.size() + 1};
@@ -2123,7 +2124,7 @@ namespace hsd
     /// @brief Returns an existing UTF-8 string without copying.
     /// @param val Existing string.
     /// @return Reference to `val`.
-    static constexpr auto& to_u8string(basic_string<char8>& val)
+    constexpr auto& to_u8string(basic_string<char8>& val)
     {
         return val;
     }
@@ -2132,7 +2133,7 @@ namespace hsd
     /// @param val Value formatted by the project pseudo-string converter.
     /// @return Owning UTF-16 string.
     template <typename T>
-    static constexpr auto to_u16string(T val)
+    constexpr auto to_u16string(T val)
     {
         const auto _res = to_pseudo_string<char16>(val);
         return basic_string<char16>{_res.data(), _res.size() + 1};
@@ -2141,7 +2142,7 @@ namespace hsd
     /// @brief Returns an existing UTF-16 string without copying.
     /// @param val Existing string.
     /// @return Reference to `val`.
-    static constexpr auto& to_u16string(basic_string<char16>& val)
+    constexpr auto& to_u16string(basic_string<char16>& val)
     {
         return val;
     }
@@ -2150,7 +2151,7 @@ namespace hsd
     /// @param val Value formatted by the project pseudo-string converter.
     /// @return Owning UTF-32 string.
     template <typename T>
-    static constexpr auto to_u32string(T val)
+    constexpr auto to_u32string(T val)
     {
         const auto _res = to_pseudo_string<char32>(val);
         return basic_string<char32>{_res.data(), _res.size() + 1};
@@ -2159,7 +2160,7 @@ namespace hsd
     /// @brief Returns an existing UTF-32 string without copying.
     /// @param val Existing string.
     /// @return Reference to `val`.
-    static constexpr auto& to_u32string(basic_string<char32>& val)
+    constexpr auto& to_u32string(basic_string<char32>& val)
     {
         return val;
     }
@@ -2231,7 +2232,7 @@ namespace hsd
         /// @param str Literal character sequence.
         /// @param length Literal length excluding its terminator.
         /// @return Owning narrow string.
-        static constexpr auto operator""_s(const char* str, usize length)
+        constexpr auto operator""_s(const char* str, usize length)
         {
             return string{str, length + 1};
         }
@@ -2240,7 +2241,7 @@ namespace hsd
         /// @param str Literal character sequence.
         /// @param length Literal length excluding its terminator.
         /// @return Owning UTF-8 string.
-        static constexpr auto operator""_s(const char8* str, usize length)
+        constexpr auto operator""_s(const char8* str, usize length)
         {
             return u8string{str, length + 1};
         }
@@ -2249,7 +2250,7 @@ namespace hsd
         /// @param str Literal character sequence.
         /// @param length Literal length excluding its terminator.
         /// @return Owning UTF-16 string.
-        static constexpr auto operator""_s(const char16* str, usize length)
+        constexpr auto operator""_s(const char16* str, usize length)
         {
             return u16string{str, length + 1};
         }
@@ -2258,7 +2259,7 @@ namespace hsd
         /// @param str Literal character sequence.
         /// @param length Literal length excluding its terminator.
         /// @return Owning UTF-32 string.
-        static constexpr auto operator""_s(const char32* str, usize length)
+        constexpr auto operator""_s(const char32* str, usize length)
         {
             return u32string{str, length + 1};
         }
@@ -2267,7 +2268,7 @@ namespace hsd
         /// @param str Literal character sequence.
         /// @param length Literal length excluding its terminator.
         /// @return Owning wide string.
-        static constexpr auto operator""_s(const wchar* str, usize length)
+        constexpr auto operator""_s(const wchar* str, usize length)
         {
             return wstring{str, length + 1};
         }
@@ -2278,7 +2279,7 @@ namespace hsd
         /// @brief Returns a narrow structural static string literal.
           /// @return The compile-time literal value.
         template <static_string str>
-        static constexpr auto operator""_s()
+        constexpr auto operator""_s()
         {
             return str;
         }
@@ -2286,7 +2287,7 @@ namespace hsd
         /// @brief Returns a UTF-8 structural static string literal.
           /// @return The compile-time literal value.
         template <static_u8string str>
-        static constexpr auto operator""_s()
+        constexpr auto operator""_s()
         {
             return str;
         }
@@ -2294,7 +2295,7 @@ namespace hsd
         /// @brief Returns a UTF-16 structural static string literal.
           /// @return The compile-time literal value.
         template <static_u16string str>
-        static constexpr auto operator""_s()
+        constexpr auto operator""_s()
         {
             return str;
         }
@@ -2302,7 +2303,7 @@ namespace hsd
         /// @brief Returns a UTF-32 structural static string literal.
           /// @return The compile-time literal value.
         template <static_u32string str>
-        static constexpr auto operator""_s()
+        constexpr auto operator""_s()
         {
             return str;
         }
@@ -2310,7 +2311,7 @@ namespace hsd
         /// @brief Returns a wide structural static string literal.
           /// @return The compile-time literal value.
         template <static_wstring str>
-        static constexpr auto operator""_s()
+        constexpr auto operator""_s()
         {
             return str;
         }

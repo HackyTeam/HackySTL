@@ -8,6 +8,7 @@
 #include "../Base/Utility.hpp"
 #include "../Base/Concepts.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Tests whether both pair element types support boolean equality.
@@ -130,7 +131,7 @@ namespace hsd
     /// @param second Second value forwarded into the pair.
     /// @return Pair containing the forwarded values.
     template <typename T1, typename T2>
-    static constexpr auto make_pair(T1&& first, T2&& second)
+    constexpr auto make_pair(T1&& first, T2&& second)
     {
         return pair{hsd::forward<T1>(first), hsd::forward<T2>(second)};
     }

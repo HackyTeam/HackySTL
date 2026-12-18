@@ -14,6 +14,7 @@
 #include <time.h>
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Monotonic nanosecond counter for measuring elapsed time.

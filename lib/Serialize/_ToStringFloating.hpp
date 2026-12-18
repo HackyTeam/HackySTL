@@ -72,7 +72,7 @@ namespace hsd::to_string_detail
     /// @return `binary_parts` for `val`, following the contract of `binary_parts`.
     /// @details Every step is exact, and the code is constant-evaluable for any type.
     template <FloatingPointType T>
-    static constexpr binary_parts decompose_by_scaling(T val)
+    constexpr binary_parts decompose_by_scaling(T val)
     {
         constexpr T _significand_limit = [] {
             T _power_of_two = 1;
@@ -122,7 +122,7 @@ namespace hsd::to_string_detail
     /// @details Run-time only. The layout is a 64-bit significand with an explicit
     /// integer bit, then a 15-bit exponent and a sign, so the value needs no scaling.
     template <typename T>
-    static inline binary_parts decompose_x87_layout(T val)
+    inline binary_parts decompose_x87_layout(T val)
     {
         struct x87_layout
         {
@@ -156,7 +156,7 @@ namespace hsd::to_string_detail
     /// read from their layout at run time and scaled in constant evaluation. Other
     /// types are scaled.
     template <FloatingPointType T>
-    static constexpr binary_parts decompose_binary(T val)
+    constexpr binary_parts decompose_binary(T val)
     {
         if constexpr (sizeof(T) <= 8)
         {
@@ -202,7 +202,7 @@ namespace hsd::to_string_detail
     /// k * log10(5) + 1` decimal digits. The logarithms are rounded up in integer
     /// arithmetic, so the bound is safe without floating-point evaluation.
     template <FloatingPointType T>
-    static constexpr usize max_decimal_digits()
+    constexpr usize max_decimal_digits()
     {
         constexpr usize _significand_bits = limits<T>::mantissa + 1;
         constexpr usize _max_fraction_shift =
@@ -239,7 +239,7 @@ namespace hsd::to_string_detail
     /// @param limbs Limbs of the number, least significant first.
     /// @param limb_count Limbs in use; grows when the product needs another limb.
     /// @param factor Multiplier, at most `2^29` or `5^max_fast_precision`.
-    static constexpr void multiply_decimal_limbs(u64* limbs, usize& limb_count, u64 factor)
+    constexpr void multiply_decimal_limbs(u64* limbs, usize& limb_count, u64 factor)
     {
         u128 _carry = 0;
 
@@ -260,7 +260,7 @@ namespace hsd::to_string_detail
     /// @brief Computes `5^exponent`.
     /// @param exponent Power to compute; must be at most `max_fast_precision`.
     /// @return The power, which fits in a `u64`.
-    static constexpr u64 power_of_five(usize exponent)
+    constexpr u64 power_of_five(usize exponent)
     {
         u64 _result = 1;
 
@@ -275,7 +275,7 @@ namespace hsd::to_string_detail
     /// @brief Counts the significant bits of a `u128`.
     /// @param value Value to measure.
     /// @return Position of the highest set bit plus one; `0` for zero.
-    static constexpr i32 bit_width_u128(u128 value)
+    constexpr i32 bit_width_u128(u128 value)
     {
         const u64 _high_word = static_cast<u64>(value >> 64);
 
@@ -293,7 +293,7 @@ namespace hsd::to_string_detail
     /// @param kept_count Number of leading digits kept after rounding.
     /// @return `true` when the discarded digits exceed one half, or equal one half
     /// with an odd last kept digit. Ties therefore go to the even neighbour.
-    static constexpr bool rounds_up(const char* digits, usize digit_count, usize kept_count)
+    constexpr bool rounds_up(const char* digits, usize digit_count, usize kept_count)
     {
         if (kept_count >= digit_count)
         {
@@ -323,7 +323,7 @@ namespace hsd::to_string_detail
     /// @param digits Significant digits, most significant first; updated in place.
     /// @param kept_count Number of leading digits to increment.
     /// @return `true` when every kept digit was 9, so the sum carries out of them.
-    static constexpr bool increment_digits(char* digits, usize kept_count)
+    constexpr bool increment_digits(char* digits, usize kept_count)
     {
         for (usize _digit_idx = kept_count; _digit_idx-- > 0;)
         {
@@ -348,7 +348,7 @@ namespace hsd::to_string_detail
     /// `(mantissa * 5^k) * 10^-k`. The digits of `mantissa * 5^k` are therefore the
     /// digits of the value, with the decimal point `k` places from the right.
     template <FloatingPointType T>
-    static constexpr exact_decimal<T> make_exact_decimal(T val)
+    constexpr exact_decimal<T> make_exact_decimal(T val)
     {
         exact_decimal<T> _decimal{};
         u64 _limbs[exact_decimal<T>::limb_count] = {};
@@ -435,7 +435,7 @@ namespace hsd::to_string_detail
     /// @details `val * 10^precision == mantissa * 5^precision * 2^(exponent + precision)`,
     /// so the rounded result is one shift of an exact product, with ties to even.
     template <FloatingPointType T>
-    static constexpr bool try_round_scaled(T val, usize precision, u128& rounded)
+    constexpr bool try_round_scaled(T val, usize precision, u128& rounded)
     {
         if (precision > max_fast_precision)
         {
@@ -489,7 +489,7 @@ namespace hsd::to_string_detail
     /// @param value Integer to write.
     /// @param buffer Storage for `max_u128_digits` characters.
     /// @return Index of the most significant digit; the digits run to the end of `buffer`.
-    static constexpr usize write_decimal_digits(u128 value, char (&buffer)[max_u128_digits])
+    constexpr usize write_decimal_digits(u128 value, char (&buffer)[max_u128_digits])
     {
         usize _first_digit = max_u128_digits;
 
@@ -523,7 +523,7 @@ namespace hsd::to_string_detail
     /// @param trailing_zeros Zeros that follow `digits` in the rounded integer.
     /// @param precision Fractional digits to write; `0` writes no decimal point.
     template <typename Buf>
-    static constexpr void write_fixed_digits(
+    constexpr void write_fixed_digits(
         Buf& buf, const char* digits, usize digit_count, usize trailing_zeros, usize precision)
     {
         const usize _length = digit_count + trailing_zeros;
@@ -558,7 +558,7 @@ namespace hsd::to_string_detail
     /// @param buf Destination buffer.
     /// @param exponent Decimal exponent to write.
     template <typename Buf>
-    static constexpr void write_exponent(Buf& buf, i64 exponent)
+    constexpr void write_exponent(Buf& buf, i64 exponent)
     {
         buf.push('e');
         buf.push(exponent < 0 ? '-' : '+');
@@ -591,7 +591,7 @@ namespace hsd::to_string_detail
     /// @param val Positive, finite value.
     /// @param precision Fractional digits to write.
     template <FloatingPointType T, typename Buf>
-    static constexpr void write_fixed_exact(Buf& buf, T val, usize precision)
+    constexpr void write_fixed_exact(Buf& buf, T val, usize precision)
     {
         exact_decimal<T> _decimal = make_exact_decimal(val);
         const i64 _kept_count_signed = static_cast<i64>(_decimal.digit_count)
@@ -628,7 +628,7 @@ namespace hsd::to_string_detail
     /// @param val Positive, finite value.
     /// @param precision Digits written after the decimal point of the mantissa.
     template <FloatingPointType T, typename Buf>
-    static constexpr void write_scientific_exact(Buf& buf, T val, usize precision)
+    constexpr void write_scientific_exact(Buf& buf, T val, usize precision)
     {
         exact_decimal<T> _decimal = make_exact_decimal(val);
         i64 _exponent = static_cast<i64>(_decimal.digit_count)
@@ -671,7 +671,7 @@ namespace hsd::to_string_detail
     /// @details The result is `val` rounded to `precision` fractional digits, with
     /// ties to even. This matches the C library's `%.*f`.
     template <FloatingPointType T, typename Buf>
-    static constexpr void write_fixed_point(Buf& buf, T val, usize precision)
+    constexpr void write_fixed_point(Buf& buf, T val, usize precision)
     {
         if (val == 0)
         {
@@ -702,7 +702,7 @@ namespace hsd::to_string_detail
     /// @details The mantissa is `val` rounded to `precision + 1` significant digits,
     /// with ties to even. This matches the C library's `%.*e`.
     template <FloatingPointType T, typename Buf>
-    static constexpr void write_scientific(Buf& buf, T val, usize precision)
+    constexpr void write_scientific(Buf& buf, T val, usize precision)
     {
         if (val == 0)
         {

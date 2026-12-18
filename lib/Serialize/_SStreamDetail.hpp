@@ -95,7 +95,7 @@ namespace hsd::sstream_detail
     /// collected the remaining text is appended as the final token.
     ///
     template <usize N, typename CharT>
-    static inline auto split_data(const CharT* str, usize str_size, const CharT* sep)
+    inline auto split_data(const CharT* str, usize str_size, const CharT* sep)
     {
         static_vector<basic_string_view<CharT>, N> _buf;
         const CharT* _end = str + str_size;
@@ -136,7 +136,7 @@ namespace hsd::sstream_detail
     ///
     template <typename CharT, typename T>
     requires (IsIntegral<T> && !IsChar<T>)
-    static constexpr option_err<runtime_error> _parse_from(const basic_string_view<CharT>& from, T& to)
+    constexpr option_err<runtime_error> _parse_from(const basic_string_view<CharT>& from, T& to)
     {
         if (from.length() == 0)
         {
@@ -220,7 +220,7 @@ namespace hsd::sstream_detail
     /// contains a character other than a digit, sign, or `.`.
     ///
     template <typename CharT, FloatingPointType T>
-    static constexpr option_err<runtime_error> _parse_from_fixed(const basic_string_view<CharT>& from, T& to)
+    constexpr option_err<runtime_error> _parse_from_fixed(const basic_string_view<CharT>& from, T& to)
     {
         T _point = 0;
         T _round = 0;
@@ -284,7 +284,7 @@ namespace hsd::sstream_detail
     /// either the exponent or the mantissa on failure.
     ///
     template <typename CharT, FloatingPointType T>
-    static constexpr option_err<runtime_error> _parse_from_exp(const basic_string_view<CharT>& from, usize exp_pos, T& to)
+    constexpr option_err<runtime_error> _parse_from_exp(const basic_string_view<CharT>& from, usize exp_pos, T& to)
     {
         isize _exp = 0;
         constexpr T _ten = 10;
@@ -319,7 +319,7 @@ namespace hsd::sstream_detail
     /// digit is invalid or the mandatory exponent marker is missing.
     ///
     template <typename CharT, FloatingPointType T>
-    static constexpr option_err<runtime_error> _parse_from_hex(const basic_string_view<CharT>& from, T& to)
+    constexpr option_err<runtime_error> _parse_from_hex(const basic_string_view<CharT>& from, T& to)
     {
         bool _has_point = false;
         usize _exp_pos = from.npos;
@@ -403,7 +403,7 @@ namespace hsd::sstream_detail
     /// specialized parser handled the literal.
     ///
     template <typename CharT, FloatingPointType T>
-    static constexpr option_err<runtime_error> _parse_from(const basic_string_view<CharT>& from, T& to)
+    constexpr option_err<runtime_error> _parse_from(const basic_string_view<CharT>& from, T& to)
     {
         constexpr const CharT _arr[] = {'e', 'E', '\0'};
 
@@ -437,7 +437,7 @@ namespace hsd::sstream_detail
     /// the transcoding fails.
     ///
     template <typename CharT, CharacterType T>
-    static constexpr option_err<runtime_error> _parse_from(const basic_string_view<CharT>& from, T& to)
+    constexpr option_err<runtime_error> _parse_from(const basic_string_view<CharT>& from, T& to)
     {
         if (from.length() == 0)
         {
@@ -470,7 +470,7 @@ namespace hsd::sstream_detail
     /// the transcoding fails.
     ///
     template <typename CharT, CharacterType T, usize N>
-    static constexpr option_err<runtime_error> _parse_from(const basic_string_view<CharT>& from, T (&to)[N])
+    constexpr option_err<runtime_error> _parse_from(const basic_string_view<CharT>& from, T (&to)[N])
     {
         if (from.length() == 0)
         {

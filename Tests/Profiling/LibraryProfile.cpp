@@ -1083,7 +1083,7 @@ namespace
 
                 for (int index = 0; index < iteration_count; ++index)
                 {
-                    hsd::any value{index};
+                    hsd::any<> value{index};
                     checksum += static_cast<std::uint64_t>(
                         value.cast_to<int>().unwrap().get()
                     );

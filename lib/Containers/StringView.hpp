@@ -11,30 +11,10 @@
 #include "../Base/Types.hpp"
 #include "../Base/ReverseIterator.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
-    /// @brief Error returned for an out-of-range string-view access.
-    struct bad_access
-    {
-        /// @brief Returns the diagnostic used for an invalid element access.
-        /// @return A static diagnostic string.
-        const char* operator()() const
-        {
-            return "Tried to access an element out of bounds";
-        }
-    };
     
-    /// @brief Error returned for an invalid string-view substring request.
-    struct out_of_range
-    {
-        /// @brief Returns the diagnostic used for an invalid subview request.
-        /// @return A static diagnostic string.
-        const char* operator()() const
-        {
-            return "Out of range";
-        }
-    };
-
     /// @brief Non-owning length-aware character sequence view.
     template <typename CharT>
     class basic_string_view
@@ -103,13 +83,13 @@ namespace hsd
 
         /// @brief Returns checked access to one viewed character.
         /// @param index Zero-based character index.
-        /// @return A reference result, or `bad_access` when `index` is outside
+        /// @return A reference result, or `runtime_error` when `index` is outside
         ///         the logical view.
         constexpr auto at(usize index) const
-            -> result<reference<const CharT>, bad_access>
+            -> result<reference<const CharT>, runtime_error>
         {
             if(index >= _length)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             return {_data[index]};
         }
@@ -620,13 +600,13 @@ namespace hsd
         /// @brief Returns a bounded subview or an out-of-range error.
         /// @param start Starting index in this view.
         /// @param len Maximum number of characters in the subview.
-        /// @return A view clipped to this view's end, or `out_of_range` when
+        /// @return A view clipped to this view's end, or `runtime_error` when
         ///         `start` is outside the logical view.
         constexpr auto sub_string(usize start, usize len) const
-            -> result<basic_string_view, out_of_range>
+            -> result<basic_string_view, runtime_error>
         {
             if (start >= _length)
-                return out_of_range{};
+                return runtime_error{"Out of range"};
 
             const usize max_length = _length - start;
             return basic_string_view(_data + start, len < max_length ? len : max_length);
@@ -642,7 +622,7 @@ namespace hsd
     /// @details Only accepts a format with no presentation tag, since text has no numeric form.
     template <format_output fmt, typename CharT, CharacterType T>
     requires (IsSame<fmt_char_type<decltype(fmt)>, CharT> && fmt.tag == decltype(fmt)::none)
-    static constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const basic_string_view<T>& val)
+    constexpr result<usize, runtime_error> print_to(CharT* str, usize sz, const basic_string_view<T>& val)
     {
         // The style escape before the value and the reset escape after it need room,
         // and the terminator after the value needs one position more than its characters.

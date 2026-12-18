@@ -47,7 +47,7 @@ owners preserve the allocator together with their storage. See
 - [Containers/String.hpp](../../lib/Containers/String.hpp) - Allocator-aware null-terminated basic string with mutation, search, substring, conversion, and formatting operations.
 - [Containers/StringView.hpp](../../lib/Containers/StringView.hpp) - Non-owning character sequence view with search, slicing, comparison, and literal support.
 - [Containers/UnorderedMap.hpp](../../lib/Containers/UnorderedMap.hpp) - Allocator-aware hash map backed by value and bucket storage, with rehashing and duplicate-key handling.
-- [Containers/VarTuple.hpp](../../lib/Containers/VarTuple.hpp) - Supporting tuple-like type machinery used by formatting and heterogeneous operations.
+- [Containers/VarTuple.hpp](../../lib/Containers/VarTuple.hpp) - Supporting tuple-like type machinery used by formatting and heterogeneous operations. Takes an allocator template parameter, as `vector` does.
 - [Containers/Vector.hpp](../../lib/Containers/Vector.hpp) - Allocator-aware dynamic vector and fixed-capacity `static_vector` with lifetime-safe growth and erasure.
 
 ## Extra
@@ -106,8 +106,8 @@ owners preserve the allocator together with their storage. See
 
 ## Wrappers
 
-- [Wrappers/Any.hpp](../../lib/Wrappers/Any.hpp) - Copyable type-erased value storage with checked casts and in-place construction.
-- [Wrappers/Functional.hpp](../../lib/Wrappers/Functional.hpp) - Type-erased callable storage with small-object optimization and result-aware invocation.
+- [Wrappers/Any.hpp](../../lib/Wrappers/Any.hpp) - Copyable type-erased value storage with checked casts and in-place construction. Takes an allocator template parameter, as `vector` does. Name the type as `hsd::any<>`; `bad_any_cast` is now `runtime_error`.
+- [Wrappers/Functional.hpp](../../lib/Wrappers/Functional.hpp) - Type-erased callable storage with small-object optimization and result-aware invocation. Calling an empty function returns `runtime_error`; the former `bad_function` is removed.
 - [Wrappers/Pair.hpp](../../lib/Wrappers/Pair.hpp) - Project pair type, deduction guides, and tuple-like element access.
 - [Wrappers/Reference.hpp](../../lib/Wrappers/Reference.hpp) - Non-owning references used in result values, containers, and type-erased APIs.
 - [Wrappers/SharedPtr.hpp](../../lib/Wrappers/SharedPtr.hpp) - Atomic and non-atomic reference-counted owning pointers with allocator-aware storage.

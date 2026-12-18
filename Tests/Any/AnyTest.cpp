@@ -13,7 +13,7 @@ struct payload
 
 int main()
 {
-    hsd::any value;
+    hsd::any<> value;
     std::any standard_value;
     assert(!value.has_value());
     assert(!standard_value.has_value());
@@ -47,14 +47,14 @@ int main()
     const auto stored_payload = value.cast_to<payload>().unwrap().get();
     assert(stored_payload.number == 17 && stored_payload.marker == 'x');
 
-    hsd::any copy{value};
+    hsd::any<> copy{value};
     std::any standard_copy{standard_value};
     copy.cast_to<payload>().unwrap().get().number = 99;
     std::any_cast<payload>(&standard_copy)->number = 99;
     assert(value.cast_to<payload>().unwrap().get().number == 17);
     assert(std::any_cast<payload>(standard_value).number == 17);
 
-    hsd::any moved{hsd::move(copy)};
+    hsd::any<> moved{hsd::move(copy)};
     std::any standard_moved{std::move(standard_copy)};
     assert(moved.holds_type<payload>());
     assert(standard_moved.type() == typeid(payload));
@@ -62,7 +62,7 @@ int main()
     assert(std::any_cast<payload>(standard_moved).marker
         == moved.cast_to<payload>().unwrap().get().marker);
 
-    hsd::any assigned;
+    hsd::any<> assigned;
     std::any standard_assigned;
     assigned = moved;
     standard_assigned = standard_moved;

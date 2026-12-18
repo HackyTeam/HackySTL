@@ -12,6 +12,7 @@
 #include "../Base/IntegerSequence.hpp"
 #include "../Base/ReverseIterator.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Allocator-aware contiguous dynamic sequence container.
@@ -61,20 +62,6 @@ namespace hsd
         /// @brief Number of live, constructed elements occupying `[0, _size)`.
         usize _size = 0;
 
-        /// @brief Error tag produced by checked accessors on an out-of-bounds index.
-        struct bad_access
-        {
-            ///
-            /// @brief Returns a human-readable description of the failure.
-            ///
-            /// @return Pointer to a static, null-terminated error message.
-            ///
-            constexpr const char* pretty_error() const
-            {
-                return "Tried to access an element out of bounds";
-            }
-        };
-
     public:
         /// @brief Public ownership, access, iterator, and storage operations.
         using value_type = T;
@@ -118,7 +105,7 @@ namespace hsd
         ///
         /// @param alloc - Allocator copied and used for future storage.
         ///
-        constexpr vector(const alloc_type& alloc)
+        explicit constexpr vector(const alloc_type& alloc)
             : _alloc{alloc}
         {}
 
@@ -464,12 +451,12 @@ namespace hsd
         ///
         /// @param pos - Iterator to the element to erase; must be dereferenceable.
         /// @return The iterator following the erased element on success, or
-        /// `bad_access` if `pos` is out of range.
+        /// `runtime_error` if `pos` is out of range.
         /// @note Invalidates iterators, pointers, and references at or after
         /// `pos`.
         ///
         constexpr auto erase(const_iterator pos)
-            -> result<iterator, bad_access>
+            -> result<iterator, runtime_error>
         {
             return erase_for(pos, pos + 1);
         }
@@ -480,16 +467,16 @@ namespace hsd
         /// @param from - Start of the range to erase.
         /// @param to - End of the range to erase (exclusive).
         /// @return An iterator to the element following the erased range on
-        /// success, or `bad_access` if the range is invalid.
+        /// success, or `runtime_error` if the range is invalid.
         /// @note Invalidates iterators, pointers, and references at or after
         /// `from`.
         ///
         constexpr auto erase_for(const_iterator from, const_iterator to)
-            -> result<iterator, bad_access>
+            -> result<iterator, runtime_error>
         {
             if (from < begin() || from > end() || 
                 to < begin() || to > end() || from > to)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             if (to == end())
             {
@@ -531,13 +518,13 @@ namespace hsd
         /// @brief Returns checked mutable element access.
         ///
         /// @param index - Zero-based element index.
-        /// @return Reference to the element at `index`, or `bad_access` if
+        /// @return Reference to the element at `index`, or `runtime_error` if
         /// `index >= size()`.
         ///
         constexpr auto at(usize index)
-            -> result<reference<T>, bad_access>
+            -> result<reference<T>, runtime_error>
         {
-            if (index >= _size) return bad_access{};
+            if (index >= _size) return runtime_error{"Tried to access an element out of bounds"};
 
             return {_data[index]};
         }
@@ -546,13 +533,13 @@ namespace hsd
         /// @brief Returns checked const element access.
         ///
         /// @param index - Zero-based element index.
-        /// @return Const reference to the element at `index`, or `bad_access`
+        /// @return Const reference to the element at `index`, or `runtime_error`
         /// if `index >= size()`.
         ///
         constexpr auto at(usize index) const
-            -> result<reference<const T>, bad_access>
+            -> result<reference<const T>, runtime_error>
         {
-            if (index >= _size) return bad_access{};
+            if (index >= _size) return runtime_error{"Tried to access an element out of bounds"};
 
             return {_data[index]};
         }
@@ -790,6 +777,13 @@ namespace hsd
             return _data;
         }
 
+        /// @brief Returns a pointer to the underlying contiguous storage.
+        /// @return Immutable storage pointer, possibly null when unallocated.
+        constexpr const_iterator data() const
+        {
+            return _data;
+        }
+
         /// @brief Returns a mutable iterator to the first element.
         /// @return Mutable begin iterator.
         constexpr iterator begin()
@@ -884,20 +878,6 @@ namespace hsd
         stack_array<T, N> _data;
         /// @brief Fixed element capacity, equal to `N`.
         static constexpr usize _capacity = N;
-
-        /// @brief Error tag produced by checked accessors on an out-of-bounds index.
-        struct bad_access
-        {
-            ///
-            /// @brief Returns a human-readable description of the failure.
-            ///
-            /// @return Pointer to a static, null-terminated error message.
-            ///
-            constexpr const char* pretty_error() const
-            {
-                return "Tried to access an element out of bounds";
-            }
-        };
 
     protected:
         /// @brief Number of live, constructed elements occupying `[0, _size)`.
@@ -1066,9 +1046,9 @@ namespace hsd
 
         /// @brief Erases one element and returns the following iterator.
         /// @param pos Iterator identifying the element to erase.
-        /// @return Iterator following the erased element, or `bad_access`.
+        /// @return Iterator following the erased element, or `runtime_error`.
         constexpr auto erase(const_iterator pos)
-            -> result<iterator, bad_access>
+            -> result<iterator, runtime_error>
         {
             return erase_for(pos, pos + 1);
         }
@@ -1076,12 +1056,12 @@ namespace hsd
         /// @brief Erases the half-open range `[from, to)`.
         /// @param from First iterator in the erased range.
         /// @param to Iterator one past the erased range.
-        /// @return Iterator following the erased range, or `bad_access`.
+        /// @return Iterator following the erased range, or `runtime_error`.
         constexpr auto erase_for(const_iterator from, const_iterator to)
-            -> result<iterator, bad_access>
+            -> result<iterator, runtime_error>
         {
             if (from < begin() || from > end() || to < begin() || to > end() || from > to)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             if (to == end())
             {
@@ -1110,24 +1090,24 @@ namespace hsd
 
         /// @brief Returns checked mutable element access.
         /// @param index Zero-based element index.
-        /// @return Mutable reference result or `bad_access`.
+        /// @return Mutable reference result or `runtime_error`.
         constexpr auto at(usize index)
-            -> result<reference<T>, bad_access>
+            -> result<reference<T>, runtime_error>
         {
             if (index >= _size)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             return {_data[index]};
         }
 
         /// @brief Returns checked const element access.
         /// @param index Zero-based element index.
-        /// @return Const reference result or `bad_access`.
+        /// @return Const reference result or `runtime_error`.
         constexpr auto at(usize index) const
-            -> result<reference<const T>, bad_access>
+            -> result<reference<const T>, runtime_error>
         {
             if (index >= _size)
-                return bad_access{};
+                return runtime_error{"Tried to access an element out of bounds"};
 
             return {_data[index]};
         }

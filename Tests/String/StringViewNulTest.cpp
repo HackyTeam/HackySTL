@@ -95,7 +95,7 @@ int main()
     std::mt19937_64 rng(4242);
 
     test_random_against_std<char>(rng, 4000);
-    test_random_against_std<unsigned char>(rng, 4000);
+    test_random_against_std<char8_t>(rng, 4000);
     test_random_against_std<wchar_t>(rng, 4000);
     test_random_against_std<char16_t>(rng, 4000);
     test_random_against_std<char32_t>(rng, 4000);

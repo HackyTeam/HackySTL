@@ -9,6 +9,7 @@
 #include "TypeTraits.hpp"
 #include "Utility.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief Matches types for which `is_integral` holds.
@@ -104,11 +105,12 @@ namespace hsd
 
     /// @brief Matches the character types the library supports.
     /// @tparam T Type tested.
-    /// @details The set is `char`, `uchar`, `char16`, `char32`, `wchar` and `schar`.
+    /// @details The set is `char`, `uchar`, `char8`, `char16`, `char32`, `wchar` and `schar`.
     template <typename T>
     concept IsChar = (
         is_same<T, char>::value   ||
         is_same<T, uchar>::value  ||
+        is_same<T, char8>::value  ||
         is_same<T, char16>::value ||
         is_same<T, char32>::value ||
         is_same<T, wchar>::value  ||

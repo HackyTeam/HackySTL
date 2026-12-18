@@ -1,6 +1,7 @@
 # Runs the whole test suite on Linux with GCC 16 and Clang 22 under AddressSanitizer
 # and UndefinedBehaviorSanitizer. A sanitizer report fails the test that produced it.
-# The "asan" badge in README.md shows the result of this workflow.
+# On pushes to main, the GCC 16 job publishes the "asan" badge in README.md to the
+# badges branch.
 name: asan
 
 on:
@@ -9,9 +10,15 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+
 jobs:
   asan:
     runs-on: ubuntu-latest
+    # Publishing the badge pushes to the badges branch, so this job can write to the repository.
+    permissions:
+      contents: write
 
     strategy:
       fail-fast: false
@@ -48,7 +55,16 @@ jobs:
       run: cmake --build build --parallel 4
 
     - name: Test
-      # print_stacktrace adds a stack trace to each UBSan report.
+      # print_stacktrace adds a stack trace to each UBSan report. A relative
+      # --output-junit path is written inside the build directory.
       env:
         UBSAN_OPTIONS: print_stacktrace=1
-      run: ctest --test-dir build --output-on-failure
+      run: ctest --test-dir build --output-on-failure --output-junit junit.xml
+
+    - name: Write asan badge
+      if: always() && matrix.cpp_compiler == 'g++-16'
+      run: python3 cmake/WriteBadge.py junit asan build/junit.xml build/badges/asan.json
+
+    - name: Publish asan badge
+      if: always() && github.event_name == 'push' && matrix.cpp_compiler == 'g++-16' && hashFiles('build/badges/asan.json') != ''
+      run: bash cmake/PublishBadge.sh build/badges/asan.json

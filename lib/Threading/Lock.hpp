@@ -20,6 +20,7 @@
 #include <sys/syscall.h>
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     #if defined(HSD_PLATFORM_WINDOWS)
@@ -29,14 +30,14 @@ namespace hsd
         /// @param value Address containing the observed word.
         /// @param expected Value that permits blocking.
         /// @return Platform wait success.
-        static inline bool wait(void* value, u32 expected)
+        inline bool wait(void* value, u32 expected)
         {
             return WaitOnAddress(value, &expected, sizeof(expected), INFINITE);
         }
 
         /// @brief Wakes all platform waiters associated with an address.
         /// @param value Address whose waiters are woken.
-        static inline void wake(void* value)
+        inline void wake(void* value)
         {
             WakeByAddressAll(value);
         }
@@ -52,18 +53,18 @@ namespace hsd
 
         /// @brief Creates and initializes a native mutex handle.
         /// @return Initialized native handle.
-        static inline handle_type create()
+        inline handle_type create()
         {
             return SRWLOCK_INIT;
         }
 
         /// @brief Destroys a native mutex handle. An SRW lock needs no cleanup.
-        static inline void destroy(handle_type&)
+        inline void destroy(handle_type&)
         {}
 
         /// @brief Blocks until a native mutex is acquired.
         /// @param mutex Handle to lock.
-        static inline void lock(handle_type& mutex)
+        inline void lock(handle_type& mutex)
         {
             AcquireSRWLockExclusive(&mutex);
         }
@@ -71,14 +72,14 @@ namespace hsd
         /// @brief Attempts to acquire a native mutex without blocking.
         /// @param mutex Handle to lock.
         /// @return True when the mutex was acquired.
-        static inline bool try_lock(handle_type& mutex)
+        inline bool try_lock(handle_type& mutex)
         {
             return TryAcquireSRWLockExclusive(&mutex) != 0;
         }
 
         /// @brief Releases a native mutex.
         /// @param mutex Handle to unlock.
-        static inline void unlock(handle_type& mutex)
+        inline void unlock(handle_type& mutex)
         {
             ReleaseSRWLockExclusive(&mutex);
         }
@@ -92,7 +93,7 @@ namespace hsd
         /// slept, and `EINTR` means a signal interrupted the wait. Both are normal
         /// wakeups: the caller re-checks the lock after every return.
         /// @return False only for a real failure of the syscall.
-        static inline bool wait(void* value, u32 expected)
+        inline bool wait(void* value, u32 expected)
         {
             if (syscall(
                     SYS_futex, reinterpret_cast<u32*>(value),
@@ -107,7 +108,7 @@ namespace hsd
 
         /// @brief Wakes all Linux futex waiters associated with an address.
         /// @param value Address whose waiters are woken.
-        static inline void wake(void* value)
+        inline void wake(void* value)
         {
             syscall(
                 SYS_futex, reinterpret_cast<u32*>(value), 
@@ -124,7 +125,7 @@ namespace hsd
 
         /// @brief Creates and initializes a pthread mutex.
         /// @return Initialized native handle.
-        static inline handle_type create()
+        inline handle_type create()
         {
             handle_type _mutex;
             pthread_mutex_init(&_mutex, nullptr);
@@ -133,14 +134,14 @@ namespace hsd
 
         /// @brief Destroys a pthread mutex.
         /// @param mutex Handle to destroy.
-        static inline void destroy(handle_type& mutex)
+        inline void destroy(handle_type& mutex)
         {
             pthread_mutex_destroy(&mutex);
         }
 
         /// @brief Blocks until a pthread mutex is acquired.
         /// @param mutex Handle to lock.
-        static inline void lock(handle_type& mutex)
+        inline void lock(handle_type& mutex)
         {
             pthread_mutex_lock(&mutex);
         }
@@ -148,14 +149,14 @@ namespace hsd
         /// @brief Attempts to acquire a pthread mutex without blocking.
         /// @param mutex Handle to lock.
         /// @return True when the mutex was acquired.
-        static inline bool try_lock(handle_type& mutex)
+        inline bool try_lock(handle_type& mutex)
         {
             return pthread_mutex_trylock(&mutex) == 0;
         }
 
         /// @brief Releases a pthread mutex.
         /// @param mutex Handle to unlock.
-        static inline void unlock(handle_type& mutex)
+        inline void unlock(handle_type& mutex)
         {
             pthread_mutex_unlock(&mutex);
         }

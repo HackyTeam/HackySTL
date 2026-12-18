@@ -14,6 +14,7 @@
 #include <windows.h>
 #endif
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     namespace time_detail
@@ -43,7 +44,7 @@ namespace hsd
         /// has no such function in its runtime, so the value comes from the
         /// system file time, which counts 100 ns intervals since 1601.
         /// @param spec Destination receiving seconds and nanoseconds since 1970.
-        static inline void realtime_now(timespec& spec)
+        inline void realtime_now(timespec& spec)
         {
             #if defined(HSD_PLATFORM_WINDOWS)
             i64 _ticks = 0;
@@ -809,7 +810,7 @@ namespace hsd
         /// @brief Creates a process-clock duration from milliseconds.
         /// @param miliseconds Millisecond count represented as native ticks.
         /// @return Process-clock duration.
-        static consteval clock operator""_ms(u64 miliseconds)
+        inline consteval clock operator""_ms(u64 miliseconds)
         {
             return clock{static_cast<clock_t>(miliseconds)};
         }
@@ -817,7 +818,7 @@ namespace hsd
         /// @brief Creates a process-clock duration from seconds.
         /// @param seconds Second count represented as native ticks.
         /// @return Process-clock duration.
-        static consteval clock operator""_s(u64 seconds)
+        inline consteval clock operator""_s(u64 seconds)
         {
             return clock{static_cast<clock_t>(seconds)};
         }
@@ -828,7 +829,7 @@ namespace hsd
         /// @brief Creates a precise duration from nanoseconds.
         /// @param nanoseconds Nanosecond count.
         /// @return Normalized seconds/nanoseconds duration.
-        static consteval precise_clock operator""_ns(u64 nanoseconds)
+        inline consteval precise_clock operator""_ns(u64 nanoseconds)
         {
             if (nanoseconds >= time_detail::ns_per_second)
             {
@@ -853,7 +854,7 @@ namespace hsd
         /// @brief Creates a precise duration from microseconds.
         /// @param microseconds Microsecond count.
         /// @return Normalized seconds/nanoseconds duration.
-        static consteval precise_clock operator""_us(u64 microseconds)
+        inline consteval precise_clock operator""_us(u64 microseconds)
         {
             if (microseconds >= time_detail::us_per_ms)
             {
@@ -890,7 +891,7 @@ namespace hsd
         /// @brief Creates a precise duration from milliseconds.
         /// @param miliseconds Millisecond count.
         /// @return Normalized seconds/nanoseconds duration.
-        static consteval precise_clock operator""_ms(u64 miliseconds)
+        inline consteval precise_clock operator""_ms(u64 miliseconds)
         {
             if (miliseconds >= time_detail::ms_per_second)
             {
@@ -915,7 +916,7 @@ namespace hsd
         /// @brief Creates a precise duration from seconds.
         /// @param seconds Second count.
         /// @return Normalized seconds/nanoseconds duration.
-        static consteval precise_clock operator""_s(u64 seconds)
+        inline consteval precise_clock operator""_s(u64 seconds)
         {
             timespec _spec{
                 .tv_sec = static_cast<time_t>(seconds),
@@ -931,7 +932,7 @@ namespace hsd
         /// @brief Creates a calendar value with a seconds field.
         /// @param seconds Seconds field.
         /// @return Calendar value with the requested seconds.
-        static consteval time operator""_s(u64 seconds)
+        inline consteval time operator""_s(u64 seconds)
         {
             time _new_time{};
             _new_time.set_seconds(static_cast<u16>(seconds));
@@ -941,7 +942,7 @@ namespace hsd
         /// @brief Creates a calendar value with a minutes field.
         /// @param minutes Minutes field.
         /// @return Calendar value with the requested minutes.
-        static consteval time operator""_min(u64 minutes)
+        inline consteval time operator""_min(u64 minutes)
         {
             time _new_time{};
             _new_time.set_minutes(static_cast<u16>(minutes));
@@ -951,7 +952,7 @@ namespace hsd
         /// @brief Creates a calendar value with an hour field.
         /// @param hour Hour field.
         /// @return Calendar value with the requested hour.
-        static consteval time operator""_h(u64 hour)
+        inline consteval time operator""_h(u64 hour)
         {
             time _new_time{};
             _new_time.set_hour(hour);
@@ -961,7 +962,7 @@ namespace hsd
         /// @brief Creates a calendar value with a day-of-month field.
         /// @param month_day Day-of-month field.
         /// @return Calendar value with the requested day.
-        static consteval time operator""_md(u64 month_day)
+        inline consteval time operator""_md(u64 month_day)
         {
             time _new_time{};
             _new_time.set_month_day(static_cast<u16>(month_day));
@@ -971,7 +972,7 @@ namespace hsd
         /// @brief Creates a calendar value with a one-based month field.
         /// @param month One-based month field.
         /// @return Calendar value with the requested month.
-        static consteval time operator""_m(u64 month)
+        inline consteval time operator""_m(u64 month)
         {
             time _new_time{};
             _new_time.set_month(static_cast<u16>(month));
@@ -981,7 +982,7 @@ namespace hsd
         /// @brief Creates a calendar value with an absolute year.
         /// @param year Absolute year.
         /// @return Calendar value with the requested year.
-        static consteval time operator""_yr(u64 year)
+        inline consteval time operator""_yr(u64 year)
         {
             time _new_time{};
             _new_time.set_year(static_cast<u16>(year));
@@ -991,7 +992,7 @@ namespace hsd
         /// @brief Parses a day-month-year calendar literal with optional HMS fields.
         /// @param date_format Literal date text using dots or slashes.
         /// @return Parsed calendar value.
-        static consteval time operator""_dmy(const char* date_format, usize)
+        inline consteval time operator""_dmy(const char* date_format, usize)
         {
             time _new_time{};
             const char* _date_start = date_format;
@@ -1093,7 +1094,7 @@ namespace hsd
         /// @brief Parses a month-day-year calendar literal with optional HMS fields.
         /// @param date_format Literal date text using dots or slashes.
         /// @return Parsed calendar value.
-        static consteval time operator""_mdy(const char* date_format, usize)
+        inline consteval time operator""_mdy(const char* date_format, usize)
         {
             time _new_time{};
             const char* _date_start = date_format;

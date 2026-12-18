@@ -7,7 +7,8 @@
 using namespace hsd::string_view_literals;
 
 // Regression tests for reverse traversal: empty containers, constant evaluation
-// of string-view reverse iterators, reverse views, and const access to fixed storage.
+// of string-view reverse iterators, reverse views, and const access to vector
+// and fixed storage.
 static_assert(*"abc"_sv.rbegin() == 'c');
 
 int main()
@@ -50,6 +51,11 @@ int main()
     assert(steps == text.length());
     const hsd::string_view blank{};
     assert(blank.rbegin() == blank.rend());
+
+    const auto& read_values = values;
+    const hsd::i32* values_first = read_values.data();
+    assert(values_first[0] == 1 && values_first[2] == 3);
+    assert(read_values.data() == read_values.begin());
 
     hsd::static_vector<hsd::i32, 3> fixed;
     fixed.emplace_back(4);

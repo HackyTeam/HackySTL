@@ -226,7 +226,7 @@ namespace hsd::unicode
     /// @details Scanning stops at the first null unit or after `src_len` units,
     /// and never reads past either limit.
     template <UnicodeUnit CharT1, UnicodeUnit CharT2>
-    static constexpr usize length(const CharT2* src, usize src_len = -1)
+    constexpr usize length(const CharT2* src, usize src_len = -1)
     {
         if (src == nullptr)
         {
@@ -271,7 +271,7 @@ namespace hsd::unicode
     /// @details The source is read up to its first null unit or `src_len` units,
     /// whichever comes first. Nothing is written at or past `dest + size`.
     template <UnicodeUnit CharT1, UnicodeUnit CharT2>
-    static constexpr result<usize, runtime_error> convert_to(
+    constexpr result<usize, runtime_error> convert_to(
         CharT1* dest, usize size, const CharT2* src, usize src_len = -1)
     {
         if (size == 0)

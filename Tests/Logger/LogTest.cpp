@@ -8,7 +8,7 @@
 
 template <hsd::usize N>
 auto test_trace([[maybe_unused]] const char* msg, [[maybe_unused]] hsd::stack_trace st = hsd::stack_trace::add())
-    -> hsd::option_err<hsd::stack_trace_error>
+    -> hsd::option_err<hsd::runtime_error>
 {
     auto res = test_trace<N - 1>(msg);
     res.unwrap();
@@ -18,9 +18,9 @@ auto test_trace([[maybe_unused]] const char* msg, [[maybe_unused]] hsd::stack_tr
 
 template <>
 auto test_trace<0>([[maybe_unused]] const char* msg, [[maybe_unused]] hsd::stack_trace st)
-    -> hsd::option_err<hsd::stack_trace_error>
+    -> hsd::option_err<hsd::runtime_error>
 {
-    return hsd::stack_trace_error{};
+    return hsd::runtime_error{"The stack was unwound up there"};
 }
 
 // A handle owns one stack entry, so copying or moving it would pop twice. The

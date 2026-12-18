@@ -11,6 +11,7 @@
 
 #include "../Base/SourceLocation.hpp"
 
+/// @brief The HackySTL library namespace.
 namespace hsd
 {
     /// @brief RAII marker that records the current call site on the calling thread's stack.
@@ -86,18 +87,6 @@ namespace hsd
         inline const auto& get() const
         {
             return _stack.back();
-        }
-    };
-
-    /// @brief Error type that dumps the call-site stack before reporting failure.
-    struct stack_trace_error
-    {
-        /// @brief Prints the current call-site stack, then returns a fixed message.
-        /// @return A fixed explanatory string for use by `result`/`runtime_error` consumers.
-        inline const char* pretty_error() const
-        {
-            stack_trace::print_stack();
-            return "\nThe stack was unwind up there";
         }
     };
 } // namespace hsd

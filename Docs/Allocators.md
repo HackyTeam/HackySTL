@@ -12,11 +12,11 @@ A reusable allocator only needs these two operations:
 ```cpp
 template <typename T>
 auto allocate(hsd::usize count)
-    -> hsd::result<T*, hsd::allocator_detail::allocator_error>;
+    -> hsd::result<T*, hsd::runtime_error>;
 
 template <typename T>
 auto deallocate(T* ptr, hsd::usize count)
-    -> hsd::option_err<hsd::allocator_detail::allocator_error>;
+    -> hsd::option_err<hsd::runtime_error>;
 ```
 
 `allocate<T>` returns uninitialized storage suitable for `count` objects of
@@ -77,11 +77,23 @@ A container constructor only requires `DefaultConstructible<Allocator>` when
 it must create an allocator itself. Each such initialization form has a matching
 overload whose final argument is `const Allocator&`. Operations on an existing
 container use its stored allocator and do not require default construction.
+The constructor that takes only an allocator is `explicit` for `vector`,
+`variable_tuple` and `any`, so an allocator never converts to one of these types
+implicitly.
 
 This rule applies to `vector`, `deque`, `list`, `forward_list`, `heap_array`,
-`basic_string`, `unordered_map`, and `basic_sstream`. Array constructors accept
-an allocator alongside the source array. Each owning container exposes
-`get_allocator`; `basic_sstream` forwards the vector accessor.
+`basic_string`, `unordered_map`, `basic_sstream`, `any`, and `variable_tuple`.
+Array constructors accept an allocator alongside the source array. Each owning
+container exposes `get_allocator`; `basic_sstream` forwards the vector accessor.
+
+`any` and `variable_tuple` build and destroy the values they hold through
+`allocator_traits`, so the allocator's `construct` and `destroy` hooks run for
+each value they build, copy, relocate or erase. An `any` moves an inline value
+through the hooks, but moves a heap-held value by its block, so no hooks run for
+that move. `variable_tuple` keeps its values in a byte buffer, and its vectors
+draw their storage from their own copies of the allocator. The byte buffer asks
+the allocator for blocks aligned for `max_align_t`, so every value keeps its
+alignment when the buffer moves.
 
 `unordered_map` propagates one allocator instance to its value vector, outer
 bucket vector, and every nested bucket vector. Rehashing obtains the allocator
